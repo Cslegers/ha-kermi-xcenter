@@ -41,7 +41,264 @@
           "utility_lock": "Utility lock",
           "unavailable": "Unavailable"
         }
+      },
+      "cooling_store": {
+        "name": "Cooling store"
+      },
+      "cooling_store_setpoint": {
+        "name": "Cooling store setpoint"
+      },
+      "hot_water_temperature": {
+        "name": "Hot water temperature"
+      },
+      "hot_water_setpoint": {
+        "name": "Hot water setpoint"
+      },
+      "hot_water_constant_setpoint": {
+        "name": "Hot water constant setpoint"
+      },
+      "hot_water_boost_setpoint": {
+        "name": "One-shot charge setpoint"
+      },
+      "circuit_status": {
+        "name": "Heating circuit status",
+        "state": {
+          "off": "Off",
+          "heating": "Heating",
+          "cooling": "Cooling",
+          "dew_point": "Dew point",
+          "pump_service_run": "Pump service run",
+          "frost_protection": "Frost protection",
+          "manual": "Manual",
+          "test": "Test",
+          "initializing": "Initializing",
+          "safety_state": "Safety state"
+        }
+      },
+      "circuit_temperature": {
+        "name": "Heating circuit temperature"
+      },
+      "circuit_setpoint": {
+        "name": "Heating circuit setpoint"
+      },
+      "circuit_operating_mode": {
+        "name": "Heating circuit mode",
+        "state": {
+          "off": "Off",
+          "heating": "Heating",
+          "cooling": "Cooling"
+        }
+      },
+      "circuit_operating_type": {
+        "name": "Heating circuit operating type",
+        "state": {
+          "auto": "Auto",
+          "heating": "Heating"
+        }
+      },
+      "circuit_energy_mode": {
+        "name": "Heating circuit energy mode",
+        "state": {
+          "off": "Off",
+          "eco": "Eco",
+          "normal": "Normal",
+          "comfort": "Comfort",
+          "custom": "Custom"
+        }
+      },
+      "circuit_season_selection": {
+        "name": "Season override",
+        "state": {
+          "auto": "Auto",
+          "heating": "Heating",
+          "cooling": "Cooling",
+          "off": "Off"
+        }
+      },
+      "circuit_curve_offset": {
+        "name": "Heating curve offset"
+      },
+      "circuit_summer_threshold": {
+        "name": "Summer threshold"
+      },
+      "circuit_winter_threshold": {
+        "name": "Winter threshold"
+      },
+      "circuit_cooling_on_threshold": {
+        "name": "Cooling on threshold"
+      },
+      "circuit_cooling_off_threshold": {
+        "name": "Cooling off threshold"
+      },
+      "external_heat_generator_heating_status": {
+        "name": "External heat generator heating status",
+        "state": {
+          "no_demand": "No demand",
+          "demand": "Demand",
+          "standby_auto_parallel": "Standby, auto parallel",
+          "standby_auto_alternative": "Standby, auto alternative",
+          "standby_fault": "Standby due to fault",
+          "standby_manual_parallel": "Standby, manual parallel",
+          "standby_due_to_manual_parallel": "Standby due to manual parallel",
+          "standby_utility_lock": "Standby, utility lock",
+          "demand_auto_parallel": "Demand, auto parallel",
+          "demand_auto_alternative": "Demand, auto alternative",
+          "demand_fault": "Demand due to fault",
+          "demand_manual_parallel": "Demand, manual parallel",
+          "demand_due_to_manual_parallel": "Demand due to manual parallel",
+          "demand_utility_lock": "Demand, utility lock"
+        }
+      },
+      "external_heat_generator_heating_mode": {
+        "name": "External heat generator heating mode",
+        "state": {
+          "auto": "Auto",
+          "heat_pump_only": "Heat pump only",
+          "both": "Both",
+          "secondary_only": "Secondary generator only"
+        }
+      },
+      "external_heat_generator_hot_water_status": {
+        "name": "External heat generator hot water status",
+        "state": {
+          "no_demand": "No demand",
+          "demand": "Demand",
+          "standby_auto_parallel": "Standby, auto parallel",
+          "standby_auto_alternative": "Standby, auto alternative",
+          "standby_fault": "Standby due to fault",
+          "standby_manual_parallel": "Standby, manual parallel",
+          "standby_due_to_manual_parallel": "Standby due to manual parallel",
+          "standby_utility_lock": "Standby, utility lock",
+          "demand_auto_parallel": "Demand, auto parallel",
+          "demand_auto_alternative": "Demand, auto alternative",
+          "demand_fault": "Demand due to fault",
+          "demand_manual_parallel": "Demand, manual parallel",
+          "demand_due_to_manual_parallel": "Demand due to manual parallel",
+          "demand_utility_lock": "Demand, utility lock"
+        }
+      },
+      "external_heat_generator_hot_water_mode": {
+        "name": "External heat generator hot water mode",
+        "state": {
+          "auto": "Auto",
+          "heat_pump_only": "Heat pump only",
+          "both": "Both",
+          "secondary_only": "Secondary generator only"
+        }
+      },
+      "module_outdoor_temperature": {
+        "name": "Module outdoor temperature"
+      },
+      "sensor_t1": {
+        "name": "Sensor T1"
+      },
+      "sensor_t2": {
+        "name": "Sensor T2"
+      },
+      "sensor_t3": {
+        "name": "Sensor T3"
+      },
+      "sensor_t4": {
+        "name": "Sensor T4"
+      },
+      "circuit_pump_run_time": {
+        "name": "Circuit pump run time"
+      },
+      "web_heating_mode": {
+        "name": "Heating mode",
+        "state": {
+          "curve": "Heating curve",
+          "fixed": "Fixed setpoint",
+          "off": "Off"
+        }
+      },
+      "web_heating_curve_point": {
+        "name": "Heating curve point {index} ({outdoor} °C)"
+      },
+      "web_cooling_curve_point": {
+        "name": "Cooling curve point {index} ({outdoor} °C)"
+      },
+      "web_mixer_position": {
+        "name": "Mixer position"
+      },
+      "web_compressor_block_state": {
+        "name": "Compressor block reason",
+        "state": {
+          "none": "Not blocked",
+          "source_high_heating": "Source too warm (heating)",
+          "source_low_heating": "Source too cold (heating)",
+          "return_high_heating": "Return too warm (heating)",
+          "return_low_heating": "Return too cold (heating)",
+          "source_high_cooling": "Source too warm (cooling)",
+          "source_low_cooling": "Source too cold (cooling)",
+          "return_high_cooling": "Return too warm (cooling)",
+          "return_low_cooling": "Return too cold (cooling)",
+          "low_flow": "Flow too low"
+        }
+      },
+      "web_charging_circuit_pressure": {
+        "name": "System pressure"
+      },
+      "web_alarm_level": {
+        "name": "Alarm level",
+        "state": {
+          "none": "No alarm",
+          "info": "Info",
+          "warning": "Warning",
+          "error": "Error"
+        }
+      },
+      "web_fixed_setpoint_heating": {
+        "name": "Fixed heating setpoint"
+      },
+      "web_fixed_setpoint_cooling": {
+        "name": "Fixed cooling setpoint"
+      },
+      "web_season_outdoor_temperature": {
+        "name": "Season outdoor temperature"
+      },
+      "web_error_setpoint_heating": {
+        "name": "Fault heating setpoint"
       }
+    },
+    "binary_sensor": {
+      "hot_water_boost_active": {
+        "name": "One-shot charge"
+      },
+      "summer_mode": {
+        "name": "Summer mode"
+      },
+      "cooling_mode": {
+        "name": "Cooling mode"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Web interface (read-only)",
+        "description": "Optionally read values Modbus does not provide from the x-center's web interface: heating mode and curve, mixer position, compressor block reason, system pressure, alarm level and power at 0.01 kW. Nothing is ever written to the controller. Modbus entities keep working whatever happens here.",
+        "data": {
+          "web_enabled": "Read the web interface",
+          "web_password": "Web interface password",
+          "web_high_resolution_power": "High-resolution power"
+        },
+        "data_description": {
+          "web_password": "The password you log in to the x-center's web interface with. Leave empty to keep the one already stored.",
+          "web_high_resolution_power": "Report the power sensors at 0.01 kW from the web interface instead of the 0.1 kW Modbus truncates to. Falls back to Modbus whenever the web interface has no value. Entity IDs and statistics are kept."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
+      "invalid_auth": "[%key:common::config_flow::error::invalid_auth%]",
+      "password_required": "Enter the web interface password."
+    }
+  },
+  "issues": {
+    "web_auth_failed": {
+      "title": "x-center web interface rejected the password",
+      "description": "The Kermi x-center web interface did not accept the stored password, so the web values are no longer read. Modbus entities are not affected. Open the integration's options and enter the password again."
     }
   }
 }
