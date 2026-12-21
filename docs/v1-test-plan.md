@@ -24,6 +24,9 @@ heat pump.
 3. All 59 existing entities keep their entity IDs and values. Spot-check
    `binary_sensor.technikraum_warmepumpe_photovoltaic_feed_in_mismatch` and the
    heat pump power sensors.
+   Pufferspeicher, Warmwasserspeicher and PV-Einspeisung Wärmepumpe are still
+   listed as connected via Wärmepumpe, with their names and area unchanged (the
+   link now uses the device id instead of the deprecated `via_device`).
 4. 45 new Modbus entities exist, **all disabled** and in the diagnostic
    category. No web entities appear while the web option is off.
 
@@ -183,6 +186,3 @@ Entitäten*), wait one poll, then check:
 - **German entity IDs** above are predicted, not observed.
 - **Core-repo config-flow tests** do not run in the local harness (a socket
   restriction in the harness on `main` too); they run in the HACS suite.
-
-A separate follow-up, not part of v1: `DeviceInfo(via_device=…)` is deprecated
-and stops working in HA 2027.8.
