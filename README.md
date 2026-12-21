@@ -35,6 +35,14 @@ and creates a device for each one.
 Entities that are noisy or rarely wanted are created disabled; enable them from
 the device page.
 
+Every storage module reports a hot water block and a heating circuit block,
+whether it uses them or not. Hot water entities appear only on the module whose
+tank reports a temperature, and heating circuit entities only on the module
+whose circuit does; an unused block reads 0 °C.
+
+Entity names follow Home Assistant's language (English and German). Changing
+the language renames what is shown, never an entity ID.
+
 ## Photovoltaic surplus
 
 If Kermi has enabled the feed-in register for your installation, you get a
@@ -163,9 +171,17 @@ web page (the one you log in with in a browser).
   it is never logged. Switching the web part off forgets it.
 - The web page is read every 30 seconds, never faster than every 10. Nothing is
   written, and the firmware update page is never touched.
-- **High-resolution power** replaces the heat pump's Modbus power values
-  (truncated to 0.1 kW) with the web page's. If the web page cannot be read,
-  those sensors fall back to Modbus.
+- **Electrical power (high resolution)**, **thermal power (high resolution)**
+  and **COP (high resolution)** are their own sensors on the heat pump, in kW
+  with two decimals; the COP is unavailable below 0.2 kW electrical. The
+  Modbus power and COP sensors stay as they are.
+- The **high-resolution power** option (off by default) additionally makes the
+  existing Modbus power sensors show the web values, falling back to Modbus
+  whenever the web page cannot be read. Their entity IDs and history stay.
+- A system pressure of 0 bar is shown as unknown: controllers without the
+  pressure input report 0. The pressure sensor starts disabled.
+- The diagnostics download (device page → ⋮ → Download diagnostics) lists the
+  raw web values, with the password removed, to explain an `unknown` value.
 - A wrong password raises a repair issue; an unreachable web page is logged.
   Either way the Modbus entities keep working.
 
