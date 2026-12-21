@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (v1.1)
+## 0.3.0 (v1.1) — 21 Dec 2026
 
 Fixes from the review of v1 on a live installation. Nothing in this release
 writes to the heat pump.
