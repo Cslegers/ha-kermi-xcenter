@@ -150,6 +150,25 @@ Only the heat pump has to answer. Anything else that does not respond is
 treated as not fitted and skipped, so leaving the defaults alone is normally
 right — change one only if your installer did.
 
+### Web interface (optional, read-only)
+
+A few values are not on Modbus at all: the heating mode, the fixed setpoint, the
+points of the heating curve, the mixer position, the compressor block reason,
+the charging circuit pressure, the controller's alarm level, and power with two
+decimals instead of one. To read them, open the integration's **Configure**
+dialog, switch on the web interface and enter the password of the x-center's
+web page (the one you log in with in a browser).
+
+- The password is checked before it is stored and stays in the config entry;
+  it is never logged. Switching the web part off forgets it.
+- The web page is read every 30 seconds, never faster than every 10. Nothing is
+  written, and the firmware update page is never touched.
+- **High-resolution power** replaces the heat pump's Modbus power values
+  (truncated to 0.1 kW) with the web page's. If the web page cannot be read,
+  those sensors fall back to Modbus.
+- A wrong password raises a repair issue; an unreachable web page is logged.
+  Either way the Modbus entities keep working.
+
 ## How this repository is built
 
 There is no hand-written integration code here. Everything under
