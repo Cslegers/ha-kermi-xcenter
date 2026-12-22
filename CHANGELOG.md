@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+Only for installations with the web interface switched on. Nothing in this
+release writes to the heat pump.
+
+### Added
+
+- **Stored energy as long-term statistics**: electricity and heat per hour, in
+  total and for heating, hot water, cooling and photovoltaics, back to when the
+  x-center was commissioned. Pick them in the energy dashboard. New hours follow
+  about ten minutes after they end. Unused ones, such as cooling, are not created.
+- New values from the web interface, each created only where the controller
+  lists it: defrosting, warning, requested power, electrical power from
+  photovoltaics, compressor starts (total and last 24 hours), heating element
+  power, Smart Grid state and the SG Ready inputs.
+- A **fresh water station** device, where one is fitted: heat delivered in kWh,
+  tapping power, flow, hot water and circulation temperatures, pumps.
+- Disabled by default: the refrigerant circuit (suction and hot gas, oil,
+  evaporation, condensation and further temperatures, low and high pressure),
+  required fan speed, charging pump output, pump run times, S0 meter power.
+- The diagnostics download now lists every datapoint the controller's web
+  interface offers (`web.catalogue`), with current values, and names those the
+  integration reads that this controller does not list. Read-only. The list
+  itself is fetched once at startup; the values of all datapoints are read only
+  for the download. Serial numbers, network settings and the like are listed
+  without a value, and the update page is not read.
+
+### Fixed
+
+- **Compressor block reason** stayed unknown on the x-change dynamic pro, which
+  reports its reasons as separate flags. They are now combined into this sensor,
+  with new states such as minimum standstill and waiting after defrosting.
+  Reasons that concern cooling only are left out.
+
 ## 0.3.0 (v1.1) — 21 Dec 2026
 
 Fixes from the review of v1 on a live installation. Nothing in this release

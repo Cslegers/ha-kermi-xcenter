@@ -79,7 +79,7 @@ controller. Taken from its `web_client.py` and `CLAUDE.md`:
   global alarm flag.
 
 The client in this library is read-only and was written for it; it has no
-write path, refuses every endpoint but the three reads, and refuses the update
+write path, refuses every endpoint but the five reads, and refuses the update
 page's datapoints. Used under the MIT License:
 
 ```
@@ -105,6 +105,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Datapoint discovery
+
+The endpoint that lists a device type's datapoints, its field names and the
+limit of 40 datapoints per read were learned from
+[basmatiactivist/kermi-xcenter-ha](https://github.com/basmatiactivist/kermi-xcenter-ha)
+(MIT License), and the idea of matching datapoints by well-known name from
+[jr42/py-kermi-xcenter](https://github.com/jr42/py-kermi-xcenter) (Apache
+License 2.0). No code was copied from either.
 
 ## Home Assistant
 

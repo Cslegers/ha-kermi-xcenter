@@ -175,6 +175,17 @@ web page (the one you log in with in a browser).
   and **COP (high resolution)** are their own sensors on the heat pump, in kW
   with two decimals; the COP is unavailable below 0.2 kW electrical. The
   Modbus power and COP sensors stay as they are.
+- Further values are looked up in the list of datapoints your controller
+  offers, and appear only if it has them: defrosting, compressor starts,
+  requested power, heating element power, Smart Grid state, the refrigerant
+  circuit (disabled by default) and, as its own device, a fresh water station.
+  How many there are can depend on the access level of the password.
+- **Energy history**: the x-center stores electricity and heat per hour since it
+  was commissioned. All of it is copied into Home Assistant's long-term statistics
+  at the first start, which can take a few minutes, and kept up to date from then
+  on. These are statistics, not entities: find "Heat pump electricity" and the
+  like under Settings → Dashboards → Energy, as individual devices, or in a
+  statistics graph card. They cover the heat pump only, not the heating element.
 - The **high-resolution power** option (off by default) additionally makes the
   existing Modbus power sensors show the web values, falling back to Modbus
   whenever the web page cannot be read. Their entity IDs and history stay.

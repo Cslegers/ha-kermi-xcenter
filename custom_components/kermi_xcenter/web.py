@@ -6,9 +6,11 @@ wrong password or an unreachable web server leaves every Modbus entity working
 and raises a repair issue or logs the failure instead.
 """
 
+from datetime import datetime
 import logging
 
 from .vendor.kermi_xcenter_modbus.web_client import (
+    DiscoveredDevice,
     WebAuthError,
     WebError,
     WebReading,
@@ -46,6 +48,22 @@ class KermiWebCoordinator(DataUpdateCoordinator[WebReading]):
         )
         self._web = web
         self.auth_failed = False
+
+    async def async_discover(self) -> list[DiscoveredDevice]:
+        """List every datapoint the controller offers. Raises ``WebError``."""
+        if self.auth_failed:
+            raise WebAuthError("the web interface rejected the password")
+        return await self._web.async_discover()
+
+    async def async_energy_since(self, config_id: str) -> datetime | None:
+        """Return when the controller first stored energy for a power."""
+        return await self._web.async_energy_since(config_id)
+
+    async def async_hourly_energy(
+        self, config_id: str, start: datetime, end: datetime
+    ) -> dict[datetime, float]:
+        """Return the energy the controller stored for each hour, in kWh."""
+        return await self._web.async_hourly_energy(config_id, start, end)
 
     async def _async_update_data(self) -> WebReading:
         """Read the web interface once."""

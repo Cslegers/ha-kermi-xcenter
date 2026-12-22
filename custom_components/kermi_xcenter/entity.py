@@ -6,11 +6,14 @@ and the photovoltaic feed-in register show up as their own devices rather than
 crowding the heat pump.
 """
 
+from collections.abc import Callable, Iterable
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.entity import EntityDescription
+from homeassistant.helpers.entity import Entity, EntityDescription
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
@@ -141,3 +144,32 @@ class KermiWebEntity(CoordinatorEntity[KermiWebCoordinator]):
     def available(self) -> bool:
         """Whether the last web read succeeded and produced a reading."""
         return super().available and self.coordinator.data is not None
+
+
+@callback
+def async_add_web_extras[DescriptionT: EntityDescription](
+    entry: KermiConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+    descriptions: Iterable[DescriptionT],
+    extra_key: Callable[[DescriptionT], str],
+    create: Callable[[KermiWebCoordinator, DescriptionT], Entity],
+) -> None:
+    """Add the entities whose datapoint this controller lists, once it has.
+
+    The web interface is first read in the background, after the platforms are
+    set up, so what it offers is not known yet when they are.
+    """
+    if (web := entry.runtime_data.web) is None:
+        return
+    waiting = {extra_key(description): description for description in descriptions}
+
+    @callback
+    def add_listed() -> None:
+        if web.data is None:
+            return
+        listed = [key for key in waiting if key in web.data.extra]
+        if listed:
+            async_add_entities([create(web, waiting.pop(key)) for key in listed])
+
+    add_listed()
+    entry.async_on_unload(web.async_add_listener(add_listed))

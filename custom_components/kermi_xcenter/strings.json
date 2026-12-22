@@ -38,6 +38,9 @@
     },
     "pv_feed": {
       "name": "Photovoltaic feed-in"
+    },
+    "fresh_water": {
+      "name": "Fresh water station"
     }
   },
   "entity": {
@@ -248,7 +251,15 @@
           "source_low_cooling": "Source too cold (cooling)",
           "return_high_cooling": "Return too warm (cooling)",
           "return_low_cooling": "Return too cold (cooling)",
-          "low_flow": "Flow too low"
+          "low_flow": "Flow too low",
+          "motor_overload": "Compressor motor overloaded",
+          "operating_limits": "Refrigerant pressures out of range",
+          "oil_too_cold": "Oil too cold",
+          "defrost_temperature": "Charging circuit too cold for defrosting",
+          "after_defrost": "Waiting after defrosting",
+          "min_time_between_starts": "Minimum time between starts",
+          "min_standstill": "Minimum standstill",
+          "controller": "Blocked by controller settings"
         }
       },
       "web_charging_circuit_pressure": {
@@ -379,6 +390,123 @@
       },
       "web_thermal_power_cooling": {
         "name": "Thermal power cooling (high resolution)"
+      },
+      "web_requested_power_heating": {
+        "name": "Requested power heating"
+      },
+      "web_requested_power_hot_water": {
+        "name": "Requested power hot water"
+      },
+      "web_requested_power_cooling": {
+        "name": "Requested power cooling"
+      },
+      "web_pv_power": {
+        "name": "Electrical power from photovoltaics"
+      },
+      "web_pv_power_heating": {
+        "name": "Electrical power heating from photovoltaics"
+      },
+      "web_pv_power_hot_water": {
+        "name": "Electrical power hot water from photovoltaics"
+      },
+      "web_pv_power_cooling": {
+        "name": "Electrical power cooling from photovoltaics"
+      },
+      "web_compressor_starts": {
+        "name": "Compressor starts"
+      },
+      "web_compressor_starts_24h": {
+        "name": "Compressor starts in the last 24 hours"
+      },
+      "web_state_since": {
+        "name": "State since"
+      },
+      "web_suction_temperature": {
+        "name": "Suction gas temperature"
+      },
+      "web_hot_gas_temperature": {
+        "name": "Hot gas temperature"
+      },
+      "web_oil_temperature": {
+        "name": "Compressor oil temperature"
+      },
+      "web_subcooling_temperature": {
+        "name": "Subcooling temperature"
+      },
+      "web_after_evaporator_temperature": {
+        "name": "Temperature after evaporator"
+      },
+      "web_evaporator_surface_temperature": {
+        "name": "Evaporator surface temperature"
+      },
+      "web_evaporation_temperature": {
+        "name": "Evaporation temperature"
+      },
+      "web_condensation_temperature": {
+        "name": "Condensation temperature"
+      },
+      "web_low_pressure": {
+        "name": "Refrigerant low pressure"
+      },
+      "web_high_pressure": {
+        "name": "Refrigerant high pressure"
+      },
+      "web_fan_speed": {
+        "name": "Required fan speed"
+      },
+      "web_charging_pump_output": {
+        "name": "Charging pump output"
+      },
+      "web_required_flow_rate": {
+        "name": "Required flow rate"
+      },
+      "web_temperature_spread": {
+        "name": "Temperature spread"
+      },
+      "web_heater_power": {
+        "name": "Heating element power"
+      },
+      "web_heater_pv_power": {
+        "name": "Heating element power from photovoltaics"
+      },
+      "web_s0_power": {
+        "name": "S0 meter power"
+      },
+      "web_fresh_water_heat": {
+        "name": "Heat delivered"
+      },
+      "web_fresh_water_power": {
+        "name": "Tapping power"
+      },
+      "web_fresh_water_flow_rate": {
+        "name": "Flow rate"
+      },
+      "web_fresh_water_temperature": {
+        "name": "Hot water temperature"
+      },
+      "web_fresh_water_setpoint": {
+        "name": "Hot water setpoint"
+      },
+      "web_fresh_water_circulation_temperature": {
+        "name": "Circulation temperature"
+      },
+      "web_fresh_water_primary_pump_output": {
+        "name": "Primary pump output"
+      },
+      "web_fresh_water_primary_pump_hours": {
+        "name": "Primary pump run time"
+      },
+      "web_fresh_water_circulation_pump_hours": {
+        "name": "Circulation pump run time"
+      },
+      "web_smart_grid_state": {
+        "name": "Smart grid state",
+        "state": {
+          "blocked": "Blocked",
+          "normal": "Normal",
+          "boost": "Boost",
+          "max_boost": "Maximum boost"
+        }
       }
     },
     "binary_sensor": {
@@ -399,6 +527,21 @@
       },
       "photovoltaic_feed_in_mismatch": {
         "name": "Photovoltaic feed-in mismatch"
+      },
+      "web_defrosting": {
+        "name": "Defrosting"
+      },
+      "web_global_warning": {
+        "name": "Warning"
+      },
+      "web_utility_lock": {
+        "name": "Utility lock"
+      },
+      "web_sg_ready_2": {
+        "name": "SG Ready input 2"
+      },
+      "web_fresh_water_circulation_pump": {
+        "name": "Circulation pump"
       }
     },
     "number": {
