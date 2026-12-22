@@ -13,6 +13,15 @@ minimum circulation temperature has been changed on a real x-center so far.
   temperature, Eco and Comfort offsets, and (disabled by default) the heating mode.
   Limited to this list and to safe ranges; every change is read back. See the README
   on how they interact with the x-center's scenes.
+- **More settings behind the same option**: photovoltaic modulation and its switch-on
+  power, photovoltaic operation and setpoints of the external heat generator, the
+  Normal and Custom offsets, circulation hysteresis and tapping support. Disabled by
+  default: heating, cooling and hot water on or off, fixed setpoints, setpoints during
+  a fault, cooling offsets, further external heat generator settings, storage layering
+  and buttons to reset alarms and warnings. None has been changed on a real x-center.
+- **Settings over Modbus**: how the external heat generator may be used for heating
+  and for hot water, and (disabled by default) the heating circuit's operating type.
+  Not tried on a real x-center either.
 - **Stored energy as long-term statistics**: electricity and heat per hour, in
   total and for heating, hot water, cooling and photovoltaics, back to when the
   x-center was commissioned. Pick them in the energy dashboard. New hours follow
@@ -40,6 +49,9 @@ minimum circulation temperature has been changed on a real x-center so far.
 
 ### Fixed
 
+- The heating circuit's operating type sensor shows *Off* instead of *Heating* for its
+  second value, as the x-center's web interface does. Its state in automations is
+  still `heating`.
 - The outdoor temperature for the season changeover is shown with one decimal.
 - **Compressor block reason** stayed unknown on the x-change dynamic pro, which
   reports its reasons as separate flags. They are now combined into this sensor,

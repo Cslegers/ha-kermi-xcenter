@@ -210,7 +210,27 @@ adds these, where your controller offers them and your password may change them:
 | Circulation mode | on demand, by temperature, continuous, off |
 | Minimum circulation temperature | 15–60 °C |
 | Eco offset, Comfort offset | −10 to +10 K |
-| Heating mode selection (disabled by default) | curve, fixed, off |
+| Normal offset, Custom offset | −10 to +10 K |
+| Circulation switch-off hysteresis | 1–15 K |
+| Tapping support (switch) | on, off |
+| Photovoltaic modulation allowed (switch) | on, off |
+| Photovoltaic switch-on power | 500–20,000 W of surplus |
+| External heat generator photovoltaic operation (switch) | on, off; for heating and for hot water |
+| External heat generator photovoltaic setpoint | 20–60 °C for heating, 30–60 °C for hot water |
+
+These are disabled by default, because they can stop the heating or are usually
+the installer's choice. Enable the ones you need on the device page:
+
+| Entity | Range or options |
+| --- | --- |
+| Heating mode selection | curve, fixed, off |
+| Fixed heating setpoint selection, fixed cooling setpoint selection | 15–55 °C, 15–30 °C |
+| Heating allowed, cooling allowed, hot water allowed (switches) | on, off |
+| Setpoint during a fault | 10–55 °C for heating, 10–60 °C for hot water |
+| External heat generator comfort mode, during a fault (switches) | on, off; for heating and for hot water |
+| Cooling offsets: Eco, Normal, Comfort, Custom | −10 to +10 K |
+| Storage layering (switch) | on, off |
+| Reset alarm, reset warning (buttons) | |
 
 - Nothing else can be written through the web interface. Each change is read back,
   and fails with an error if the controller did not take it.
@@ -220,6 +240,21 @@ adds these, where your controller offers them and your password may change them:
 - *At home* off makes the scene "in absence" apply, if yours has one.
 - *Heating mode selection* can stop the heating, so enable it only if you need it.
   *Fixed* is refused while no fixed setpoint is set.
+- The ranges are narrower than what the controller takes. A value set outside them
+  on the controller is still shown.
+- *Reset alarm* does not repair anything. Look up the cause first.
+
+### Settings over Modbus
+
+These need no web interface and no option:
+
+- **External heat generator heating mode selection** and **hot water mode
+  selection**: auto, heat pump only, both, secondary generator only. The last two
+  can use far more electricity if yours is a heating element.
+- **Heating circuit operating type selection** (disabled by default): auto or off.
+  Kermi's guide calls the second value "Heizen" for this module, the x-center's own
+  web interface calls it "off". It has not been tried, so watch the heating circuit
+  if you use it.
 
 ## How this repository is built
 

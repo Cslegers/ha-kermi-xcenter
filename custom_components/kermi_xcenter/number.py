@@ -169,25 +169,30 @@ def _web_number(
     control: str,
     unit: str = UnitOfTemperature.CELSIUS,
     category: EntityCategory | None = EntityCategory.CONFIG,
+    *,
+    translation_key: str | None = None,
+    enabled: bool = True,
 ) -> KermiWebNumberDescription:
     """Describe a setting, within the limits the library allows."""
     limits = _WEB_CONTROLS[control]
     return KermiWebNumberDescription(
         key=f"web_control_{control}",
-        translation_key=control,
+        translation_key=translation_key or control,
         module=limits.module,
         control=control,
         # An offset is a difference, which the temperature class would convert
         # like a temperature.
-        device_class=NumberDeviceClass.TEMPERATURE
-        if unit == UnitOfTemperature.CELSIUS
-        else None,
+        device_class={
+            UnitOfTemperature.CELSIUS: NumberDeviceClass.TEMPERATURE,
+            UnitOfPower.WATT: NumberDeviceClass.POWER,
+        }.get(unit),
         native_unit_of_measurement=unit,
         native_min_value=limits.minimum,
         native_max_value=limits.maximum,
         native_step=limits.step,
         mode=NumberMode.BOX,
         entity_category=category,
+        entity_registry_enabled_default=enabled,
     )
 
 
@@ -196,6 +201,28 @@ WEB_NUMBERS: tuple[KermiWebNumberDescription, ...] = (
     _web_number("circulation_minimum_temperature"),
     _web_number("offset_eco", UnitOfTemperature.KELVIN),
     _web_number("offset_comfort", UnitOfTemperature.KELVIN),
+    _web_number("offset_normal", UnitOfTemperature.KELVIN),
+    _web_number("offset_custom", UnitOfTemperature.KELVIN),
+    _web_number("circulation_hysteresis", UnitOfTemperature.KELVIN),
+    _web_number("pv_turn_on_power", UnitOfPower.WATT),
+    _web_number(
+        "heating_generator_pv_setpoint", translation_key="generator_pv_setpoint"
+    ),
+    _web_number(
+        "hot_water_generator_pv_setpoint", translation_key="generator_pv_setpoint"
+    ),
+    _web_number("fixed_heating_setpoint", enabled=False),
+    _web_number("fixed_cooling_setpoint", enabled=False),
+    _web_number(
+        "heating_fault_setpoint", translation_key="fault_setpoint", enabled=False
+    ),
+    _web_number(
+        "hot_water_fault_setpoint", translation_key="fault_setpoint", enabled=False
+    ),
+    *(
+        _web_number(f"cooling_offset_{mode}", UnitOfTemperature.KELVIN, enabled=False)
+        for mode in ("eco", "normal", "comfort", "custom")
+    ),
 )
 
 

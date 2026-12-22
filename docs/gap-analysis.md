@@ -90,6 +90,9 @@ Why units 51's thresholds and offset are read-only sensors rather than numbers:
 v1 adds no write path. The numbers for unit 50 already existed and stay as they
 are.
 
+Since 0.4.0 registers 154, 201 and 203 also have a select, where the module serves
+the circuit or tank they are for.
+
 ## Modbus: heating circuit / universal module (unit 30)
 
 Not fitted on Cor's installation (probe returns the truncated frame), so none

@@ -111,7 +111,7 @@
         "name": "Heating circuit operating type",
         "state": {
           "auto": "Auto",
-          "heating": "Heating"
+          "heating": "Off"
         }
       },
       "circuit_energy_mode": {
@@ -583,6 +583,42 @@
       },
       "offset_comfort": {
         "name": "Comfort offset"
+      },
+      "offset_normal": {
+        "name": "Normal offset"
+      },
+      "offset_custom": {
+        "name": "Custom offset"
+      },
+      "cooling_offset_eco": {
+        "name": "Cooling Eco offset"
+      },
+      "cooling_offset_normal": {
+        "name": "Cooling Normal offset"
+      },
+      "cooling_offset_comfort": {
+        "name": "Cooling Comfort offset"
+      },
+      "cooling_offset_custom": {
+        "name": "Cooling Custom offset"
+      },
+      "fixed_heating_setpoint": {
+        "name": "Fixed heating setpoint selection"
+      },
+      "fixed_cooling_setpoint": {
+        "name": "Fixed cooling setpoint selection"
+      },
+      "fault_setpoint": {
+        "name": "Setpoint during a fault"
+      },
+      "generator_pv_setpoint": {
+        "name": "External heat generator photovoltaic setpoint"
+      },
+      "pv_turn_on_power": {
+        "name": "Photovoltaic switch-on power"
+      },
+      "circulation_hysteresis": {
+        "name": "Circulation switch-off hysteresis"
       }
     },
     "climate": {
@@ -612,6 +648,31 @@
           "fixed": "Fixed setpoint",
           "off": "Off"
         }
+      },
+      "external_heat_generator_heating_mode": {
+        "name": "External heat generator heating mode selection",
+        "state": {
+          "auto": "Auto",
+          "heat_pump_only": "Heat pump only",
+          "both": "Both",
+          "secondary_only": "Secondary generator only"
+        }
+      },
+      "external_heat_generator_hot_water_mode": {
+        "name": "External heat generator hot water mode selection",
+        "state": {
+          "auto": "Auto",
+          "heat_pump_only": "Heat pump only",
+          "both": "Both",
+          "secondary_only": "Secondary generator only"
+        }
+      },
+      "circuit_operating_type": {
+        "name": "Heating circuit operating type selection",
+        "state": {
+          "auto": "Auto",
+          "off": "Off"
+        }
       }
     },
     "switch": {
@@ -620,6 +681,41 @@
       },
       "whisper_mode": {
         "name": "Whisper mode"
+      },
+      "pv_modulation": {
+        "name": "Photovoltaic modulation allowed"
+      },
+      "generator_pv": {
+        "name": "External heat generator photovoltaic operation"
+      },
+      "tapping_support": {
+        "name": "Tapping support"
+      },
+      "heating_enabled": {
+        "name": "Heating allowed"
+      },
+      "cooling_enabled": {
+        "name": "Cooling allowed"
+      },
+      "hot_water_enabled": {
+        "name": "Hot water allowed"
+      },
+      "generator_comfort": {
+        "name": "External heat generator comfort mode"
+      },
+      "generator_on_fault": {
+        "name": "External heat generator during a fault"
+      },
+      "storage_layering": {
+        "name": "Storage layering"
+      }
+    },
+    "button": {
+      "alarm_reset": {
+        "name": "Reset alarm"
+      },
+      "warning_reset": {
+        "name": "Reset warning"
       }
     }
   },
@@ -637,7 +733,7 @@
         "data_description": {
           "web_password": "The password you log in to the x-center's web interface with. Leave empty to keep the one already stored.",
           "web_high_resolution_power": "Also make the existing power sensors report the web interface's 0.01 kW values instead of the Modbus values truncated to 0.1 kW, falling back to Modbus when the web interface has no value. Entity IDs and statistics stay. The high-resolution power and COP sensors exist either way.",
-          "web_controls": "Adds controls for home/away, whisper mode, tap water temperature, circulation, heating mode and the Eco and Comfort offsets, where your controller offers them. Off: nothing is ever written through the web interface. The controller's own scenes may set the same values again."
+          "web_controls": "Adds controls for home/away, whisper mode, tap water and circulation, heating mode and offsets, photovoltaic operation, the external heat generator and more, where your controller offers them; see the documentation. Off: nothing is ever written through the web interface. The controller's own scenes may set the same values again."
         }
       }
     },
@@ -655,7 +751,7 @@
   },
   "exceptions": {
     "web_fixed_setpoint_missing": {
-      "message": "The fixed heating setpoint is not set on the x-center, so this would stop the heating. Set it in the web interface first."
+      "message": "The fixed heating setpoint is not set on the x-center, so this would stop the heating. Set it first."
     },
     "web_write_failed": {
       "message": "The x-center did not take the change: {error}"

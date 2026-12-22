@@ -111,7 +111,7 @@
         "name": "Heizkreis Betriebsart",
         "state": {
           "auto": "Auto",
-          "heating": "Heizen"
+          "heating": "Aus"
         }
       },
       "circuit_energy_mode": {
@@ -583,6 +583,42 @@
       },
       "offset_comfort": {
         "name": "Verschiebung Comfort"
+      },
+      "offset_normal": {
+        "name": "Verschiebung Normal"
+      },
+      "offset_custom": {
+        "name": "Verschiebung Benutzerdefiniert"
+      },
+      "cooling_offset_eco": {
+        "name": "Kühlen Verschiebung Eco"
+      },
+      "cooling_offset_normal": {
+        "name": "Kühlen Verschiebung Normal"
+      },
+      "cooling_offset_comfort": {
+        "name": "Kühlen Verschiebung Comfort"
+      },
+      "cooling_offset_custom": {
+        "name": "Kühlen Verschiebung Benutzerdefiniert"
+      },
+      "fixed_heating_setpoint": {
+        "name": "Konstanter Sollwert Heizen Vorgabe"
+      },
+      "fixed_cooling_setpoint": {
+        "name": "Konstanter Sollwert Kühlen Vorgabe"
+      },
+      "fault_setpoint": {
+        "name": "Störsollwert"
+      },
+      "generator_pv_setpoint": {
+        "name": "Externer Wärmeerzeuger PV-Sollwert"
+      },
+      "pv_turn_on_power": {
+        "name": "PV-Einschaltleistung"
+      },
+      "circulation_hysteresis": {
+        "name": "Ausschalthysterese Zirkulation"
       }
     },
     "climate": {
@@ -612,6 +648,31 @@
           "fixed": "Festwert",
           "off": "Aus"
         }
+      },
+      "external_heat_generator_heating_mode": {
+        "name": "Externer Wärmeerzeuger Betriebsart Heizen Auswahl",
+        "state": {
+          "auto": "Auto",
+          "heat_pump_only": "Nur Wärmepumpe",
+          "both": "Beide",
+          "secondary_only": "Nur sekundärer Wärmeerzeuger"
+        }
+      },
+      "external_heat_generator_hot_water_mode": {
+        "name": "Externer Wärmeerzeuger Betriebsart Warmwasser Auswahl",
+        "state": {
+          "auto": "Auto",
+          "heat_pump_only": "Nur Wärmepumpe",
+          "both": "Beide",
+          "secondary_only": "Nur sekundärer Wärmeerzeuger"
+        }
+      },
+      "circuit_operating_type": {
+        "name": "Heizkreis Betriebsart Auswahl",
+        "state": {
+          "auto": "Auto",
+          "off": "Aus"
+        }
       }
     },
     "switch": {
@@ -620,6 +681,41 @@
       },
       "whisper_mode": {
         "name": "Flüstermodus"
+      },
+      "pv_modulation": {
+        "name": "PV-Modulation Freigabe"
+      },
+      "generator_pv": {
+        "name": "Externer Wärmeerzeuger PV-Betrieb"
+      },
+      "tapping_support": {
+        "name": "Zapfunterstützung"
+      },
+      "heating_enabled": {
+        "name": "Heizung aktivieren"
+      },
+      "cooling_enabled": {
+        "name": "Kühlung aktivieren"
+      },
+      "hot_water_enabled": {
+        "name": "Warmwasser aktivieren"
+      },
+      "generator_comfort": {
+        "name": "Externer Wärmeerzeuger Komfortmodus"
+      },
+      "generator_on_fault": {
+        "name": "Externer Wärmeerzeuger bei Störung"
+      },
+      "storage_layering": {
+        "name": "Speicherschichtung"
+      }
+    },
+    "button": {
+      "alarm_reset": {
+        "name": "Alarm zurücksetzen"
+      },
+      "warning_reset": {
+        "name": "Warnung zurücksetzen"
       }
     }
   },
@@ -637,7 +733,7 @@
         "data_description": {
           "web_password": "Das Passwort, mit dem du dich am Webinterface des x-center anmeldest. Leer lassen, um das gespeicherte beizubehalten.",
           "web_high_resolution_power": "Zusätzlich die vorhandenen Leistungssensoren mit 0,01 kW aus dem Webinterface statt der auf 0,1 kW abgeschnittenen Modbus-Werte melden. Fällt auf Modbus zurück, wenn das Webinterface keinen Wert liefert. Entitäts-IDs und Statistiken bleiben erhalten. Die hochaufgelösten Leistungs- und COP-Sensoren gibt es in jedem Fall.",
-          "web_controls": "Fügt Bedienelemente für Anwesenheit, Flüstermodus, Zapftemperatur, Zirkulation, Heizmodus und die Verschiebungen Eco und Comfort hinzu, soweit die Steuerung sie anbietet. Aus: Über das Webinterface wird nie etwas geschrieben. Die Szenen der Steuerung können dieselben Werte wieder ändern."
+          "web_controls": "Fügt Bedienelemente für Anwesenheit, Flüstermodus, Zapfen und Zirkulation, Heizmodus und Verschiebungen, PV-Betrieb, den externen Wärmeerzeuger und mehr hinzu, soweit die Steuerung sie anbietet; siehe Dokumentation. Aus: Über das Webinterface wird nie etwas geschrieben. Die Szenen der Steuerung können dieselben Werte wieder ändern."
         }
       }
     },
@@ -655,7 +751,7 @@
   },
   "exceptions": {
     "web_fixed_setpoint_missing": {
-      "message": "Am x-center ist kein fester Heizsollwert eingestellt, die Heizung würde also ausgehen. Stelle ihn zuerst im Webinterface ein."
+      "message": "Am x-center ist kein fester Heizsollwert eingestellt, die Heizung würde also ausgehen. Stelle ihn zuerst ein."
     },
     "web_write_failed": {
       "message": "Das x-center hat die Änderung nicht übernommen: {error}"

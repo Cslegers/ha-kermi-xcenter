@@ -5,11 +5,12 @@ from __future__ import annotations
 
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity import Entity
 from test_web import (
     CATALOGUE,
     CIRCUIT_ID,
@@ -48,12 +49,63 @@ VALUES = {
     "heating_mode": 0,
     "offset_eco": -2.0,
     "offset_comfort": 2.0,
+    "offset_normal": 0.0,
+    "offset_custom": -5.0,
+    "cooling_offset_eco": 2.0,
+    "cooling_offset_normal": 0.0,
+    "cooling_offset_comfort": -2.0,
+    "cooling_offset_custom": 5.0,
+    "fixed_heating_setpoint": 0.0,
+    "fixed_cooling_setpoint": 20.0,
+    "heating_enabled": True,
+    "cooling_enabled": True,
+    "hot_water_enabled": True,
+    "heating_fault_setpoint": 27.0,
+    "hot_water_fault_setpoint": 35.0,
+    "heating_generator_comfort": False,
+    "hot_water_generator_comfort": False,
+    "heating_generator_on_fault": True,
+    "hot_water_generator_on_fault": True,
+    "heating_generator_pv": True,
+    "hot_water_generator_pv": False,
+    "heating_generator_pv_setpoint": 60.0,
+    "hot_water_generator_pv_setpoint": 55.0,
+    "pv_modulation": True,
+    "pv_turn_on_power": 2500.0,
+    "circulation_hysteresis": 3.0,
+    "tapping_support": 1,
+    "storage_layering": 1,
+    "alarm_reset": False,
+    "warning_reset": False,
+}
+# These can stop something or are the installer's choice.
+DISABLED = {
+    "heating_mode",
+    "cooling_offset_eco",
+    "cooling_offset_normal",
+    "cooling_offset_comfort",
+    "cooling_offset_custom",
+    "fixed_heating_setpoint",
+    "fixed_cooling_setpoint",
+    "heating_enabled",
+    "cooling_enabled",
+    "hot_water_enabled",
+    "heating_fault_setpoint",
+    "hot_water_fault_setpoint",
+    "heating_generator_comfort",
+    "hot_water_generator_comfort",
+    "heating_generator_on_fault",
+    "hot_water_generator_on_fault",
+    "storage_layering",
+    "alarm_reset",
+    "warning_reset",
 }
 CONTROLS = {control.key: control for control in WEB_CONTROLS}
 MODULES = {
     "controller": (0, NULL_DEVICE_ID),
     "heat_pump": (97, HEAT_PUMP_ID),
     "storage_heating": (95, CIRCUIT_ID),
+    "storage_hot_water": (95, "id-51"),
     "fresh_water": (104, "id-1"),
 }
 
@@ -83,6 +135,13 @@ def _entity(
         platform, DOMAIN, f"{entry.entry_id}_web_control_{control}"
     )
     return None if entity_id is None else registry.async_get(entity_id)
+
+
+def _all_enabled() -> Any:
+    """Enable every entity, as if done by hand."""
+    return patch.object(
+        Entity, "entity_registry_enabled_default", PropertyMock(return_value=True)
+    )
 
 
 async def _call(
@@ -137,6 +196,14 @@ async def test_settings_show_their_values(
         ("number", "offset_eco"): "-2.0",
         ("number", "offset_comfort"): "2.0",
         ("select", "circulation_mode"): "off",
+        ("number", "offset_custom"): "-5.0",
+        ("number", "pv_turn_on_power"): "2500.0",
+        ("number", "circulation_hysteresis"): "3.0",
+        ("number", "hot_water_generator_pv_setpoint"): "55.0",
+        ("switch", "pv_modulation"): "on",
+        ("switch", "heating_generator_pv"): "on",
+        ("switch", "hot_water_generator_pv"): "off",
+        ("switch", "tapping_support"): "on",
     }
     for (platform, control), state in expected.items():
         entity = _entity(hass, entry, platform, control)
@@ -144,9 +211,15 @@ async def test_settings_show_their_values(
     tap = _entity(hass, entry, "number", "fresh_water_setpoint")
     attributes = hass.states.get(tap.entity_id).attributes
     assert (attributes["min"], attributes["max"]) == (30, 60)
-    # Can stop the heating, so it is there but has to be enabled by hand.
-    mode = _entity(hass, entry, "select", "heating_mode")
-    assert mode.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    # Every setting has an entity, and the riskier ones are enabled by hand.
+    for control in CONTROLS:
+        found = [
+            entity
+            for platform in ("button", "number", "select", "switch")
+            if (entity := _entity(hass, entry, platform, control))
+        ]
+        assert len(found) == 1, control
+        assert (found[0].disabled_by is not None) is (control in DISABLED), control
     assert controllable.written == []
 
 
@@ -165,6 +238,9 @@ async def test_settings_show_their_values(
             1,
             "temperature",
         ),
+        ("switch", "tapping_support", "turn_off", {}, 0, "off"),
+        ("switch", "hot_water_generator_pv", "turn_on", {}, True, "on"),
+        ("number", "pv_turn_on_power", "set_value", {"value": 1800}, 1800, "1800.0"),
     ],
 )
 async def test_changing_a_setting(  # noqa: PLR0913
@@ -273,3 +349,92 @@ async def test_a_rejected_password_is_not_tried_again(
     await hass.async_block_till_done()
     assert [client.calls for client in controllable.instances] == calls
     assert controllable.written == []
+
+
+async def test_reset_button(
+    hass: HomeAssistant,
+    bus: MockModbusConnection,
+    controllable: type[FakeWebClient],
+) -> None:
+    """Enabled by hand, a press resets once and does not stay on."""
+    with _all_enabled():
+        entry = await _async_setup(hass, bus, WEB_CONTROLS_ON)
+    entity_id = _entity(hass, entry, "button", "alarm_reset").entity_id
+    await hass.services.async_call(
+        "button", "press", {"entity_id": entity_id}, blocking=True
+    )
+    assert controllable.written == [("alarm_reset", True), ("alarm_reset", False)]
+
+
+@pytest.mark.parametrize(
+    ("key", "option", "unit", "register", "value"),
+    [
+        (
+            "storage_heating_external_heat_generator_heating_mode",
+            "heat_pump_only",
+            50,
+            201,
+            1,
+        ),
+        (
+            "storage_hot_water_external_heat_generator_hot_water_mode",
+            "secondary_only",
+            51,
+            203,
+            3,
+        ),
+        ("storage_heating_heating_circuit_operating_type", "off", 50, 154, 1),
+    ],
+)
+async def test_modbus_selects(  # noqa: PLR0913
+    hass: HomeAssistant,
+    bus: MockModbusConnection,
+    key: str,
+    option: str,
+    unit: int,
+    register: int,
+    value: int,
+) -> None:
+    """They need no web interface, and write their own register only."""
+    with _all_enabled():
+        entry = await _async_setup(hass, bus, {})
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(
+        "select", DOMAIN, f"{entry.entry_id}_{key}"
+    )
+    assert hass.states.get(entity_id).state == "auto"
+    written: list[Any] = []
+    for address in (40, 50, 51):
+        bus.for_unit(address).on_write(
+            lambda event, address=address: written.append(
+                (address, event.address, event.values)
+            )
+        )
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": entity_id, "option": option},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert written == [(unit, register, [value])]
+    assert hass.states.get(entity_id).state == option
+
+
+async def test_modbus_selects_only_where_served(
+    hass: HomeAssistant, bus: MockModbusConnection
+) -> None:
+    """The hot water module has no heating circuit, and the other way round."""
+    entry = await _async_setup(hass, bus, {})
+    registry = er.async_get(hass)
+    found = {
+        item.unique_id.removeprefix(f"{entry.entry_id}_"): item.disabled_by is None
+        for item in er.async_entries_for_config_entry(registry, entry.entry_id)
+        if item.domain == "select"
+    }
+    assert found == {
+        "storage_heating_external_heat_generator_heating_mode": True,
+        "storage_hot_water_external_heat_generator_hot_water_mode": True,
+        # May stop the heating.
+        "storage_heating_heating_circuit_operating_type": False,
+    }
