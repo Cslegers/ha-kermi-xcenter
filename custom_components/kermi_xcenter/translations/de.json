@@ -571,6 +571,18 @@
       },
       "curve_offset": {
         "name": "Parallelverschiebung Heizkurve"
+      },
+      "fresh_water_setpoint": {
+        "name": "Zapftemperatur"
+      },
+      "circulation_minimum_temperature": {
+        "name": "Minimale Zirkulationstemperatur"
+      },
+      "offset_eco": {
+        "name": "Verschiebung Eco"
+      },
+      "offset_comfort": {
+        "name": "Verschiebung Comfort"
       }
     },
     "climate": {
@@ -582,21 +594,50 @@
       "hot_water": {
         "name": "Warmwasser"
       }
+    },
+    "select": {
+      "circulation_mode": {
+        "name": "Zirkulationsmodus",
+        "state": {
+          "on_demand": "Auf Anforderung",
+          "temperature": "Nach Temperatur",
+          "continuous": "Dauerbetrieb",
+          "off": "Aus"
+        }
+      },
+      "heating_mode": {
+        "name": "Heizmodus Auswahl",
+        "state": {
+          "curve": "Heizkurve",
+          "fixed": "Festwert",
+          "off": "Aus"
+        }
+      }
+    },
+    "switch": {
+      "present": {
+        "name": "Anwesend"
+      },
+      "whisper_mode": {
+        "name": "Flüstermodus"
+      }
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Webinterface (nur lesen)",
-        "description": "Optional Werte aus dem Webinterface des x-center lesen, die Modbus nicht liefert: Heizmodus und Heizkurve, Mischer-Öffnung, Grund einer Verdichter-Blockierung, Anlagendruck, Alarmzustand und Leistungen in 0,01 kW. Es wird nie etwas an die Steuerung geschrieben. Die Modbus-Entitäten arbeiten unabhängig davon weiter.",
+        "title": "Webinterface",
+        "description": "Optional Werte aus dem Webinterface des x-center lesen, die Modbus nicht liefert: Heizmodus und Heizkurve, Mischer-Öffnung, Grund einer Verdichter-Blockierung, Anlagendruck, Alarmzustand, Leistungen in 0,01 kW und die gespeicherte Energie. An die Steuerung wird nur geschrieben, wenn du es unten erlaubst. Die Modbus-Entitäten arbeiten unabhängig davon weiter.",
         "data": {
           "web_enabled": "Webinterface lesen",
           "web_password": "Passwort des Webinterface",
-          "web_high_resolution_power": "Hochauflösende Leistungswerte"
+          "web_high_resolution_power": "Hochauflösende Leistungswerte",
+          "web_controls": "Ändern von Einstellungen erlauben"
         },
         "data_description": {
           "web_password": "Das Passwort, mit dem du dich am Webinterface des x-center anmeldest. Leer lassen, um das gespeicherte beizubehalten.",
-          "web_high_resolution_power": "Zusätzlich die vorhandenen Leistungssensoren mit 0,01 kW aus dem Webinterface statt der auf 0,1 kW abgeschnittenen Modbus-Werte melden. Fällt auf Modbus zurück, wenn das Webinterface keinen Wert liefert. Entitäts-IDs und Statistiken bleiben erhalten. Die hochaufgelösten Leistungs- und COP-Sensoren gibt es in jedem Fall."
+          "web_high_resolution_power": "Zusätzlich die vorhandenen Leistungssensoren mit 0,01 kW aus dem Webinterface statt der auf 0,1 kW abgeschnittenen Modbus-Werte melden. Fällt auf Modbus zurück, wenn das Webinterface keinen Wert liefert. Entitäts-IDs und Statistiken bleiben erhalten. Die hochaufgelösten Leistungs- und COP-Sensoren gibt es in jedem Fall.",
+          "web_controls": "Fügt Bedienelemente für Anwesenheit, Flüstermodus, Zapftemperatur, Zirkulation, Heizmodus und die Verschiebungen Eco und Comfort hinzu, soweit die Steuerung sie anbietet. Aus: Über das Webinterface wird nie etwas geschrieben. Die Szenen der Steuerung können dieselben Werte wieder ändern."
         }
       }
     },
@@ -610,6 +651,14 @@
     "web_auth_failed": {
       "title": "x-center-Webinterface hat das Passwort abgelehnt",
       "description": "Das Webinterface des Kermi x-center hat das gespeicherte Passwort nicht angenommen, daher werden die Web-Werte nicht mehr gelesen. Die Modbus-Entitäten sind davon nicht betroffen. Öffne die Optionen der Integration und gib das Passwort erneut ein."
+    }
+  },
+  "exceptions": {
+    "web_fixed_setpoint_missing": {
+      "message": "Am x-center ist kein fester Heizsollwert eingestellt, die Heizung würde also ausgehen. Stelle ihn zuerst im Webinterface ein."
+    },
+    "web_write_failed": {
+      "message": "Das x-center hat die Änderung nicht übernommen: {error}"
     }
   }
 }

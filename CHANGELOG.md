@@ -2,11 +2,16 @@
 
 ## Unreleased
 
-Only for installations with the web interface switched on. Nothing in this
-release writes to the heat pump.
+Only for installations with the web interface switched on. Nothing is written
+through the web interface unless you allow it.
 
 ### Added
 
+- **Settings of the web interface**, behind a new option that is off by default: at
+  home, whisper mode, tap water temperature, circulation mode and minimum
+  temperature, Eco and Comfort offsets, and (disabled by default) the heating mode.
+  Limited to this list and to safe ranges; every change is read back. See the README
+  on how they interact with the x-center's scenes.
 - **Stored energy as long-term statistics**: electricity and heat per hour, in
   total and for heating, hot water, cooling and photovoltaics, back to when the
   x-center was commissioned. Pick them in the energy dashboard. New hours follow
@@ -29,6 +34,7 @@ release writes to the heat pump.
 
 ### Fixed
 
+- The outdoor temperature for the season changeover is shown with one decimal.
 - **Compressor block reason** stayed unknown on the x-change dynamic pro, which
   reports its reasons as separate flags. They are now combined into this sensor,
   with new states such as minimum standstill and waiting after defrosting.

@@ -21,6 +21,7 @@ from .const import (
     CONF_UNIT_ID_HEAT_PUMP,
     CONF_UNIT_ID_STORAGE_HEATING,
     CONF_UNIT_ID_STORAGE_HOT_WATER,
+    CONF_WEB_CONTROLS,
     CONF_WEB_ENABLED,
     CONF_WEB_HIGH_RESOLUTION_POWER,
     CONF_WEB_PASSWORD,
@@ -40,7 +41,9 @@ PLATFORMS = [
     Platform.BINARY_SENSOR,
     Platform.CLIMATE,
     Platform.NUMBER,
+    Platform.SELECT,
     Platform.SENSOR,
+    Platform.SWITCH,
     Platform.WATER_HEATER,
 ]
 
@@ -101,9 +104,10 @@ def _async_setup_web(
 ) -> None:
     """Start polling the web interface, if the options ask for it.
 
-    Read-only, and never in the way of the Modbus side: the first read runs in
-    the background, so a slow or unreachable web server cannot delay setup, and
-    its failures only make the web entities unavailable.
+    Read-only unless the options allow the controls, and never in the way of the
+    Modbus side: the first read runs in the background, so a slow or unreachable
+    web server cannot delay setup, and its failures only make the web entities
+    unavailable.
     """
     options = entry.options
     password = options.get(CONF_WEB_PASSWORD)
@@ -112,7 +116,10 @@ def _async_setup_web(
         return
 
     client = XCenterWebClient(
-        async_get_clientsession(hass), entry.data[CONF_HOST], password
+        async_get_clientsession(hass),
+        entry.data[CONF_HOST],
+        password,
+        allow_writes=bool(options.get(CONF_WEB_CONTROLS)),
     )
     web = XCenterWeb(
         client,

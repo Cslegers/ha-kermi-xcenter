@@ -1,15 +1,17 @@
-"""Read-only client for the x-center's web interface.
+"""Client for the x-center's web interface, read-only unless told otherwise.
 
 The controller's web interface serves values Modbus does not: the heating
 circuit's mode and curve, the mixer position, the reason for a compressor
 block, the system pressure, the alarm level, and the power figures at 0.01 kW
 where Modbus truncates them to 0.1 kW.
 
-**This module only reads.** It knows five endpoints — log in, list devices,
-list datapoints, read values, read statistics — and refuses any other, and it
-refuses to read the datapoints of the firmware update page: the web UI starts a
-firmware update when that page is opened with an update pending, and nothing here
-should come near that. There is no write method.
+**It only reads unless writing is switched on**, and then it writes only the
+settings in :mod:`~.web_controls`, each within its limits. It knows six reading
+endpoints — log in, list devices, list datapoints, read values, read statistics,
+read the access level — and one writing one, and refuses any other. It refuses to
+read the datapoints of the firmware update page: the web UI starts a firmware
+update when that page is opened with an update pending, and nothing here should
+come near that.
 
 The protocol and the datapoint config IDs come from
 `makerwolf/homeassistant-boesch <https://github.com/makerwolf/homeassistant-boesch>`_
@@ -39,6 +41,7 @@ from typing import Any
 
 import aiohttp
 
+from .web_controls import WEB_CONTROLS, ControlKind, WebControl
 from .web_extras import (
     BLOCK_FLAGS,
     FRESH_WATER_TYPE,
@@ -59,6 +62,7 @@ __all__ = [
     "HeatingMode",
     "ReadOnlyViolation",
     "WebAuthError",
+    "WebControlError",
     "WebDatapoint",
     "WebError",
     "WebReading",
@@ -154,8 +158,15 @@ _ALLOWED = frozenset(
         ("POST", "Datapoint/GetConfigsByDeviceType"),
         ("POST", "Datapoint/ReadValues"),
         ("POST", "Statistic/GetStatisticEx"),
+        ("GET", "User/GetUserLevel"),
     }
 )
+#: The one request that changes something, for :data:`~.web_controls.WEB_CONTROLS`.
+_WRITE = ("POST", "Datapoint/WriteValues")
+#: Seconds to wait before each look at whether a written value was taken.
+_CONFIRM_DELAYS = (0.5, 1.0, 2.0)
+#: A fixed heating setpoint below this is not one; unset it is 0 °C.
+_LOWEST_FIXED_SETPOINT = 15.0
 
 #: Interval lengths of ``Statistic/GetStatisticEx``.
 _HOURLY = 1
@@ -243,6 +254,8 @@ class WebDatapoint:
     user_level: int | None = None
     """Access level needed to read it; the owner's login has level 10."""
     hidden: bool = False
+    user_level_write: int | None = None
+    """Access level needed to change it."""
 
     @property
     def family(self) -> str | None:
@@ -305,12 +318,18 @@ class WebAuthError(WebError):
     """The web interface rejected the password."""
 
 
+class WebControlError(WebError):
+    """A setting was not changed, because the value makes no sense here."""
+
+
 class ReadOnlyViolation(RuntimeError):
-    """A request this read-only client must not send was attempted."""
+    """A request this client must not send was attempted."""
 
 
 class XCenterWebClient:
-    """Session-based, read-only access to the web interface's API.
+    """Session-based access to the web interface's API.
+
+    Read-only unless created with ``allow_writes``.
 
     Logs in with the password, then sends the ``XCenter`` session cookie by
     hand: aiohttp's cookie jar drops cookies set by a bare IP address. An
@@ -328,6 +347,7 @@ class XCenterWebClient:
         password: str,
         *,
         timeout: float = 10.0,
+        allow_writes: bool = False,
     ) -> None:
         """Bind to the web interface at *host* (an IP address or hostname)."""
         host = host.removeprefix("http://").removeprefix("https://").rstrip("/")
@@ -335,6 +355,7 @@ class XCenterWebClient:
         self._base = f"http://{host}/api"
         self._password = password
         self._timeout = aiohttp.ClientTimeout(total=timeout)
+        self.allow_writes = allow_writes
         self._cookie: str | None = None
         self._lock = asyncio.Lock()
 
@@ -342,8 +363,9 @@ class XCenterWebClient:
         """Describe the client without its password."""
         return f"{type(self).__name__}({self._base!r})"
 
-    @staticmethod
-    def _check_allowed(method: str, path: str) -> None:
+    def _check_allowed(self, method: str, path: str) -> None:
+        if (method, path) == _WRITE and self.allow_writes:
+            return
         if (method, path) not in _ALLOWED:
             raise ReadOnlyViolation(f"{method} {path} is not a read this client sends")
 
@@ -436,6 +458,7 @@ class XCenterWebClient:
                 unit=str(config.get("Unit") or "").strip() or None,
                 user_level=_integer(config.get("UserLevelRead")),
                 hidden=config.get("Hidden") is True,
+                user_level_write=_integer(config.get("UserLevelWrite")),
             )
         return list(found.values())
 
@@ -471,6 +494,40 @@ class XCenterWebClient:
             for value in values or []
             if isinstance(value, Mapping) and "DatapointConfigId" in value
         }
+
+    async def async_get_user_level(self) -> int | None:
+        """Return the access level of the login, or None if it is not a number."""
+        return _integer(await self._request("GET", "User/GetUserLevel"))
+
+    async def async_write_control(
+        self, device_id: str, control: WebControl, value: bool | float
+    ) -> None:
+        """Change one of :data:`~.web_controls.WEB_CONTROLS` on a device.
+
+        Raises ``ValueError`` for a value outside the control's limits. The type
+        the controller gives the datapoint is checked first, so a firmware that
+        uses the ID for something else is not written to.
+        """
+        if not self.allow_writes or control not in WEB_CONTROLS:
+            raise ReadOnlyViolation(f"refusing to write {control.key}")
+        encoded = control.encode(value)
+        target = {"DatapointConfigId": control.config_id, "DeviceId": device_id}
+        current = await self._request(
+            "POST",
+            "Datapoint/ReadValues",
+            {"DatapointValues": [target], "IgnoreErrors": True},
+        )
+        found = next(
+            (item for item in current or [] if isinstance(item, Mapping)), None
+        )
+        if found is None:
+            raise WebError(f"{control.key} cannot be read, so it is not written")
+        kind = str(found.get("$type") or "")
+        if f"[{control.kind.value}," not in kind:
+            raise WebError(f"{control.key} is of an unexpected type: {kind!r}")
+        await self._request(
+            *_WRITE, {"DatapointValues": [{"$type": kind, **target, "Value": encoded}]}
+        )
 
     async def async_read_statistics(
         self,
@@ -615,6 +672,16 @@ def _extra(value: Any, kind: ExtraKind) -> Any:
     return number
 
 
+def _control(value: Any, control: WebControl) -> bool | int | float | None:
+    """Decode the current value of a control."""
+    if control.kind is ControlKind.FLAG:
+        return _flag(value)
+    number = _number(value)
+    if number is not None and control.kind is ControlKind.OPTION:
+        return int(number)
+    return number
+
+
 def _pressure(value: Any) -> float | None:
     """Decode the system pressure; 0 bar means no reading, not an empty system.
 
@@ -679,6 +746,13 @@ class WebReading:
     """Values of :data:`~.web_extras.WEB_EXTRAS` by key.
 
     Holds only what this controller lists; ``None`` means no current value.
+    """
+
+    controls: Mapping[str, bool | int | float | None] = field(default_factory=dict)
+    """Current values of :data:`~.web_controls.WEB_CONTROLS` by key.
+
+    Holds only what this controller lists and the login may change, and nothing
+    on a read-only client.
     """
 
     raw: Mapping[str, Any] = field(default_factory=dict, repr=False)
@@ -759,6 +833,8 @@ class _Resolved:
     block_flags: tuple[tuple[CompressorBlockState, str], ...] = ()
     """Block reasons the heat pump lists, with their config IDs."""
     heat_pump_id: str = ""
+    controls: tuple[tuple[WebControl, str], ...] = ()
+    """Each control on offer, with its device."""
 
     def reads(self) -> dict[str, list[str]]:
         """Return the config IDs to read, by device."""
@@ -769,7 +845,9 @@ class _Resolved:
             reads.setdefault(self.heat_pump_id, []).extend(
                 config_id for _, config_id in self.block_flags
             )
-        return reads
+        for control, device_id in self.controls:
+            reads.setdefault(device_id, []).append(control.config_id)
+        return {key: list(dict.fromkeys(ids)) for key, ids in reads.items()}
 
 
 class XCenterWeb:
@@ -854,6 +932,7 @@ class XCenterWeb:
                 (key for key, kind in types.items() if kind == FRESH_WATER_TYPE), None
             ),
         }
+        level: int | None = None
         listed: dict[int, tuple[WebDatapoint, ...]] = {}
         devices: dict[str, DiscoveredDevice] = {}
         try:
@@ -871,6 +950,16 @@ class XCenterWeb:
             _LOGGER.debug("Cannot list the web interface's datapoints: %s", err)
             return None
 
+        if self._client.allow_writes:
+            try:
+                level = await self._client.async_get_user_level()
+            except WebAuthError:
+                raise
+            except WebError as err:
+                _LOGGER.warning(
+                    "No web controls: cannot read the login's access level: %s", err
+                )
+
         def find(module: str, names: Iterable[str]) -> WebDatapoint | None:
             if (device := devices.get(module)) is None:
                 return None
@@ -887,8 +976,20 @@ class XCenterWeb:
             for reason, names in BLOCK_FLAGS
             if (datapoint := find("heat_pump", names)) is not None
         ]
+        controls = [
+            (control, devices[control.module].device_id)
+            for control in WEB_CONTROLS
+            if level is not None
+            and control.module in devices
+            and any(
+                datapoint.config_id == control.config_id
+                and datapoint.user_level_write is not None
+                and datapoint.user_level_write <= level
+                for datapoint in devices[control.module].datapoints
+            )
+        ]
         self._resolved = _Resolved(
-            tuple(extras), tuple(flags), modules["heat_pump"] or ""
+            tuple(extras), tuple(flags), modules["heat_pump"] or "", tuple(controls)
         )
         return self._resolved
 
@@ -912,6 +1013,12 @@ class XCenterWeb:
             item.key: _extra(values.get((device_id, config_id.lower())), item.kind)
             for item, device_id, config_id in resolved.extras
         }
+        controls = {
+            control.key: _control(
+                values.get((device_id, control.config_id.lower())), control
+            )
+            for control, device_id in resolved.controls
+        }
         block = reading.compressor_block_state
         if block is None and resolved.block_flags:
             flags = [
@@ -923,7 +1030,48 @@ class XCenterWeb:
                     (reason for reason, is_set in flags if is_set),
                     CompressorBlockState.NONE,
                 )
-        return replace(reading, extra=extra, compressor_block_state=block)
+        return replace(
+            reading, extra=extra, controls=controls, compressor_block_state=block
+        )
+
+    async def async_write_control(self, key: str, value: bool | float) -> None:
+        """Change a setting that :attr:`WebReading.controls` offers, and check it.
+
+        Raises :class:`WebError` if the controller refuses it or does not report
+        the new value within a few seconds, :class:`WebControlError` if the value
+        makes no sense on this installation, and ``ValueError`` if it is outside
+        the control's limits.
+        """
+        control, device_id = next(
+            (
+                item
+                for item in (self._resolved.controls if self._resolved else ())
+                if item[0].key == key
+            ),
+            (None, ""),
+        )
+        if control is None:
+            raise WebError(f"this controller does not offer {key}")
+        wanted = control.encode(value)
+        if key == "heating_mode" and wanted == HeatingMode.FIXED:
+            await self._async_check_fixed_setpoint(device_id)
+        await self._client.async_write_control(device_id, control, wanted)
+        for delay in _CONFIRM_DELAYS:
+            await asyncio.sleep(delay)
+            read = await self._client.async_read_values(device_id, [control.config_id])
+            now = next((_control(item, control) for item in read.values()), None)
+            if now is not None and math.isclose(now, wanted, abs_tol=0.01):
+                return
+        raise WebError(f"{key} was sent but the controller still reports {now}")
+
+    async def _async_check_fixed_setpoint(self, device_id: str) -> None:
+        """Refuse the fixed mode without a setpoint: it would stop the heating."""
+        read = await self._client.async_read_values(
+            device_id, [DP_FIXED_SETPOINT_HEATING]
+        )
+        setpoint = _number(read.get(DP_FIXED_SETPOINT_HEATING))
+        if setpoint is None or setpoint < _LOWEST_FIXED_SETPOINT:
+            raise WebControlError(f"the fixed heating setpoint is {setpoint} °C")
 
     async def async_energy_since(self, config_id: str) -> datetime | None:
         """Return the month a heat pump power was first above zero, or None.

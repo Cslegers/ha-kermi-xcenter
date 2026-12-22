@@ -146,6 +146,35 @@ class KermiWebEntity(CoordinatorEntity[KermiWebCoordinator]):
         return super().available and self.coordinator.data is not None
 
 
+class KermiWebControlEntity(KermiWebEntity):
+    """A setting on the web interface."""
+
+    def __init__(
+        self,
+        coordinator: KermiWebCoordinator,
+        description: EntityDescription,
+        module: str,
+        control: str,
+    ) -> None:
+        """Initialize the entity for the setting *control* of the library."""
+        super().__init__(coordinator, description, module)
+        self._control = control
+
+    @property
+    def available(self) -> bool:
+        """Whether the current value is known."""
+        return super().available and self._current is not None
+
+    @property
+    def _current(self) -> bool | float | None:
+        """The setting's value as last read."""
+        return self.coordinator.data.controls.get(self._control)
+
+    async def _async_set(self, value: bool | float) -> None:
+        """Change the setting; raises if the controller does not take it."""
+        await self.coordinator.async_write_control(self._control, value)
+
+
 @callback
 def async_add_web_extras[DescriptionT: EntityDescription](
     entry: KermiConfigEntry,
@@ -153,8 +182,13 @@ def async_add_web_extras[DescriptionT: EntityDescription](
     descriptions: Iterable[DescriptionT],
     extra_key: Callable[[DescriptionT], str],
     create: Callable[[KermiWebCoordinator, DescriptionT], Entity],
+    *,
+    controls: bool = False,
 ) -> None:
     """Add the entities whose datapoint this controller lists, once it has.
+
+    With *controls* the keys are those of the settings it offers, of which there
+    are none unless the options allow changing them.
 
     The web interface is first read in the background, after the platforms are
     set up, so what it offers is not known yet when they are.
@@ -167,7 +201,8 @@ def async_add_web_extras[DescriptionT: EntityDescription](
     def add_listed() -> None:
         if web.data is None:
             return
-        listed = [key for key in waiting if key in web.data.extra]
+        offered = web.data.controls if controls else web.data.extra
+        listed = [key for key in waiting if key in offered]
         if listed:
             async_add_entities([create(web, waiting.pop(key)) for key in listed])
 

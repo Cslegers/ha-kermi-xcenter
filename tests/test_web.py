@@ -33,6 +33,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.kermi_xcenter import diagnostics
 from custom_components.kermi_xcenter.const import (
+    CONF_WEB_CONTROLS,
     CONF_WEB_ENABLED,
     CONF_WEB_HIGH_RESOLUTION_POWER,
     CONF_WEB_PASSWORD,
@@ -141,9 +142,14 @@ class FakeWebClient:
     values: ClassVar[dict[tuple[str, str], Any]] = {}
     password: ClassVar[str] = PASSWORD
     unreachable: ClassVar[bool] = False
+    refuse_writes: ClassVar[bool] = False
+    written: ClassVar[list[tuple[str, Any]]] = []
 
-    def __init__(self, _session: Any, host: str, password: str) -> None:
+    def __init__(
+        self, _session: Any, host: str, password: str, *, allow_writes: bool = False
+    ) -> None:
         """Remember the address and password like the real client."""
+        self.allow_writes = allow_writes
         self.host = host
         self._password = password
         self.calls: list[str] = []
@@ -174,6 +180,23 @@ class FakeWebClient:
         self._check()
         return CATALOGUE[device_type]
 
+    async def async_get_user_level(self) -> int:
+        """Return the access level of the owner's login."""
+        self._check()
+        return 20
+
+    async def async_write_control(
+        self, device_id: str, control: Any, value: Any
+    ) -> None:
+        """Take the value, unless told to refuse."""
+        assert self.allow_writes
+        self._check()
+        if FakeWebClient.refuse_writes:
+            message = "Datapoint/WriteValues: refused"
+            raise WebError(message)
+        FakeWebClient.written.append((control.key, value))
+        FakeWebClient.values[(device_id, control.config_id)] = value
+
     async def async_read_values(
         self, device_id: str, config_ids: Any
     ) -> dict[str, Any]:
@@ -196,6 +219,8 @@ def fake_web() -> type[FakeWebClient]:
     FakeWebClient.values = _web_values()
     FakeWebClient.password = PASSWORD
     FakeWebClient.unreachable = False
+    FakeWebClient.refuse_writes = False
+    FakeWebClient.written = []
     with (
         patch("custom_components.kermi_xcenter.XCenterWebClient", FakeWebClient),
         patch(
@@ -540,7 +565,7 @@ async def test_options_store_a_checked_password(
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == WEB_POWER_ON
+    assert entry.options == {**WEB_POWER_ON, CONF_WEB_CONTROLS: False}
 
 
 @pytest.mark.parametrize(
@@ -587,7 +612,7 @@ async def test_options_empty_password_keeps_stored_one(
         {CONF_WEB_ENABLED: True, CONF_WEB_HIGH_RESOLUTION_POWER: True},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == WEB_POWER_ON
+    assert entry.options == {**WEB_POWER_ON, CONF_WEB_CONTROLS: False}
 
 
 async def test_options_switching_off_forgets_password(

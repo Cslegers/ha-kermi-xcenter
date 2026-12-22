@@ -802,6 +802,7 @@ WEB_SENSORS: tuple[KermiWebSensorDescription, ...] = (
         ),
         entity_category=None,
         entity_registry_enabled_default=True,
+        suggested_display_precision=1,
     ),
     _web_temperature(
         "web_error_setpoint_heating", lambda reading: reading.error_setpoint_heating

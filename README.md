@@ -158,7 +158,7 @@ Only the heat pump has to answer. Anything else that does not respond is
 treated as not fitted and skipped, so leaving the defaults alone is normally
 right — change one only if your installer did.
 
-### Web interface (optional, read-only)
+### Web interface (optional)
 
 A few values are not on Modbus at all: the heating mode, the fixed setpoint, the
 points of the heating curve, the mixer position, the compressor block reason,
@@ -170,7 +170,8 @@ web page (the one you log in with in a browser).
 - The password is checked before it is stored and stays in the config entry;
   it is never logged. Switching the web part off forgets it.
 - The web page is read every 30 seconds, never faster than every 10. Nothing is
-  written, and the firmware update page is never touched.
+  written unless you [allow it](#changing-settings-optional), and the firmware
+  update page is never touched.
 - **Electrical power (high resolution)**, **thermal power (high resolution)**
   and **COP (high resolution)** are their own sensors on the heat pump, in kW
   with two decimals; the COP is unavailable below 0.2 kW electrical. The
@@ -195,6 +196,30 @@ web page (the one you log in with in a browser).
   raw web values, with the password removed, to explain an `unknown` value.
 - A wrong password raises a repair issue; an unreachable web page is logged.
   Either way the Modbus entities keep working.
+
+### Changing settings (optional)
+
+**Allow changing settings** in the same dialog is off by default. Switched on, it
+adds these, where your controller offers them and your password may change them:
+
+| Entity | Range or options |
+| --- | --- |
+| At home (switch) | on, off |
+| Whisper mode (switch) | on, off |
+| Tap water temperature | 30–60 °C; the controller would take 90 °C |
+| Circulation mode | on demand, by temperature, continuous, off |
+| Minimum circulation temperature | 15–60 °C |
+| Eco offset, Comfort offset | −10 to +10 K |
+| Heating mode selection (disabled by default) | curve, fixed, off |
+
+- Nothing else can be written through the web interface. Each change is read back,
+  and fails with an error if the controller did not take it.
+- **The x-center's own scenes set some of the same values**, typically the tap water
+  temperature and the circulation mode at certain times of day. Expect a scene to
+  replace your value. Do not let an automation fight it: change the scene instead.
+- *At home* off makes the scene "in absence" apply, if yours has one.
+- *Heating mode selection* can stop the heating, so enable it only if you need it.
+  *Fixed* is refused while no fixed setpoint is set.
 
 ## How this repository is built
 

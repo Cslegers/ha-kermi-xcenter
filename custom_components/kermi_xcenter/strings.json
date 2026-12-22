@@ -571,6 +571,18 @@
       },
       "curve_offset": {
         "name": "Heating curve offset"
+      },
+      "fresh_water_setpoint": {
+        "name": "Tap water temperature"
+      },
+      "circulation_minimum_temperature": {
+        "name": "Minimum circulation temperature"
+      },
+      "offset_eco": {
+        "name": "Eco offset"
+      },
+      "offset_comfort": {
+        "name": "Comfort offset"
       }
     },
     "climate": {
@@ -582,21 +594,50 @@
       "hot_water": {
         "name": "Hot water"
       }
+    },
+    "select": {
+      "circulation_mode": {
+        "name": "Circulation mode",
+        "state": {
+          "on_demand": "On demand",
+          "temperature": "By temperature",
+          "continuous": "Continuous",
+          "off": "Off"
+        }
+      },
+      "heating_mode": {
+        "name": "Heating mode selection",
+        "state": {
+          "curve": "Heating curve",
+          "fixed": "Fixed setpoint",
+          "off": "Off"
+        }
+      }
+    },
+    "switch": {
+      "present": {
+        "name": "At home"
+      },
+      "whisper_mode": {
+        "name": "Whisper mode"
+      }
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Web interface (read-only)",
-        "description": "Optionally read values Modbus does not provide from the x-center's web interface: heating mode and curve, mixer position, compressor block reason, system pressure, alarm level and power at 0.01 kW. Nothing is ever written to the controller. Modbus entities keep working whatever happens here.",
+        "title": "Web interface",
+        "description": "Optionally read values Modbus does not provide from the x-center's web interface: heating mode and curve, mixer position, compressor block reason, system pressure, alarm level, power at 0.01 kW and the stored energy. Nothing is written to the controller unless you allow it below. Modbus entities keep working whatever happens here.",
         "data": {
           "web_enabled": "Read the web interface",
           "web_password": "Web interface password",
-          "web_high_resolution_power": "High-resolution power"
+          "web_high_resolution_power": "High-resolution power",
+          "web_controls": "Allow changing settings"
         },
         "data_description": {
           "web_password": "The password you log in to the x-center's web interface with. Leave empty to keep the one already stored.",
-          "web_high_resolution_power": "Also make the existing power sensors report the web interface's 0.01 kW values instead of the Modbus values truncated to 0.1 kW, falling back to Modbus when the web interface has no value. Entity IDs and statistics stay. The high-resolution power and COP sensors exist either way."
+          "web_high_resolution_power": "Also make the existing power sensors report the web interface's 0.01 kW values instead of the Modbus values truncated to 0.1 kW, falling back to Modbus when the web interface has no value. Entity IDs and statistics stay. The high-resolution power and COP sensors exist either way.",
+          "web_controls": "Adds controls for home/away, whisper mode, tap water temperature, circulation, heating mode and the Eco and Comfort offsets, where your controller offers them. Off: nothing is ever written through the web interface. The controller's own scenes may set the same values again."
         }
       }
     },
@@ -610,6 +651,14 @@
     "web_auth_failed": {
       "title": "x-center web interface rejected the password",
       "description": "The Kermi x-center web interface did not accept the stored password, so the web values are no longer read. Modbus entities are not affected. Open the integration's options and enter the password again."
+    }
+  },
+  "exceptions": {
+    "web_fixed_setpoint_missing": {
+      "message": "The fixed heating setpoint is not set on the x-center, so this would stop the heating. Set it in the web interface first."
+    },
+    "web_write_failed": {
+      "message": "The x-center did not take the change: {error}"
     }
   }
 }
