@@ -956,6 +956,8 @@ class XCenterWeb:
             except WebAuthError:
                 raise
             except WebError as err:
+                if self._listing_attempts < _LISTING_ATTEMPTS:
+                    return None  # everything is looked up again next time
                 _LOGGER.warning(
                     "No web controls: cannot read the login's access level: %s", err
                 )

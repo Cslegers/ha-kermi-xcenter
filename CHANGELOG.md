@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 22 Dec 2026
 
 Only for installations with the web interface switched on. Nothing is written
-through the web interface unless you allow it.
+through the web interface unless you allow it. Of the new settings, only the
+minimum circulation temperature has been changed on a real x-center so far.
 
 ### Added
 
