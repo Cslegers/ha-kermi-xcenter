@@ -16,8 +16,6 @@ them and the controller offers them.
 
 from dataclasses import dataclass
 
-from .vendor.kermi_xcenter_modbus.web_controls import WEB_CONTROLS
-
 from homeassistant.components.number import (
     NumberDeviceClass,
     NumberEntity,
@@ -36,6 +34,7 @@ from .entity import (
     async_add_web_extras,
     module_serves,
 )
+from .vendor.kermi_xcenter_modbus.web_controls import WEB_CONTROLS
 from .web import KermiWebCoordinator
 
 

@@ -2,8 +2,6 @@
 
 from typing import Any
 
-from .vendor.kermi_xcenter_modbus import async_module_present
-from .vendor.kermi_xcenter_modbus.web_client import WebAuthError, WebError, XCenterWebClient
 from modbus_connection import ModbusError, ModbusTcpParams
 import voluptuous as vol
 
@@ -37,6 +35,12 @@ from .const import (
     DEFAULT_UNIT_IDS,
     DOMAIN,
     UNIT_ID_KEYS,
+)
+from .vendor.kermi_xcenter_modbus import async_module_present
+from .vendor.kermi_xcenter_modbus.web_client import (
+    WebAuthError,
+    WebError,
+    XCenterWebClient,
 )
 
 DEFAULT_PORT = 502
@@ -183,5 +187,5 @@ class KermiConfigFlow(ConfigFlow, domain=DOMAIN):
                 # Register 3 is the outdoor temperature sensor: present on
                 # every heat pump, and reading it is free of side effects.
                 return await async_module_present(unit, 3)
-        except (HomeAssistantError, ModbusError, OSError, ValueError):
+        except HomeAssistantError, ModbusError, OSError, ValueError:
             return False

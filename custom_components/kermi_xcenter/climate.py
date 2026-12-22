@@ -8,8 +8,6 @@ commanded. Use the number entities to shift the curve.
 
 from typing import Any
 
-from .vendor.kermi_xcenter_modbus import EnergyMode, SeasonSelection
-
 from homeassistant.components.climate import (
     ClimateEntity,
     ClimateEntityFeature,
@@ -23,6 +21,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import KermiConfigEntry, KermiCoordinator
 from .entity import HEATING_CIRCUIT, KermiEntity, module_serves
+from .vendor.kermi_xcenter_modbus import EnergyMode, SeasonSelection
 
 # The controller's season override and Home Assistant's HVAC modes.
 SEASON_TO_HVAC: dict[SeasonSelection, HVACMode] = {

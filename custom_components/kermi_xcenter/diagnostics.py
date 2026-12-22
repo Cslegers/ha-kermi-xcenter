@@ -10,15 +10,14 @@ datapoints that identify the installation are listed without a value.
 from dataclasses import asdict
 from typing import Any
 
-from .vendor.kermi_xcenter_modbus import web_client
-from .vendor.kermi_xcenter_modbus.web_client import DiscoveredDevice, WebError
-
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from .const import CONF_WEB_PASSWORD
 from .coordinator import KermiConfigEntry
 from .entity import HEATING_CIRCUIT, HOT_WATER, module_serves
+from .vendor.kermi_xcenter_modbus import web_client
+from .vendor.kermi_xcenter_modbus.web_client import DiscoveredDevice, WebError
 from .web import KermiWebCoordinator
 
 TO_REDACT = {CONF_WEB_PASSWORD}

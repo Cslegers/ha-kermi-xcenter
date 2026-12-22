@@ -10,6 +10,13 @@ where the options allow it, and only those the library lists.
 from datetime import datetime
 import logging
 
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+from .const import DOMAIN, ISSUE_WEB_AUTH_FAILED, WEB_SCAN_INTERVAL
 from .vendor.kermi_xcenter_modbus.web_client import (
     DiscoveredDevice,
     WebAuthError,
@@ -18,14 +25,6 @@ from .vendor.kermi_xcenter_modbus.web_client import (
     WebReading,
     XCenterWeb,
 )
-
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import issue_registry as ir
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-
-from .const import DOMAIN, ISSUE_WEB_AUTH_FAILED, WEB_SCAN_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
 

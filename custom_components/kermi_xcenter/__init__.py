@@ -7,8 +7,6 @@ installation uses. Every unit sits on the same shared connection, which
 ``modbus`` closes once the last config entry holding a unit on it unloads.
 """
 
-from .vendor.kermi_xcenter_modbus import KermiXCenter
-from .vendor.kermi_xcenter_modbus.web_client import XCenterWeb, XCenterWebClient
 from modbus_connection import ModbusTcpParams
 
 from homeassistant.components.modbus import async_get_unit
@@ -35,6 +33,8 @@ from .const import (
 from .coordinator import KermiConfigEntry, KermiCoordinator
 from .energy import KermiEnergyImport
 from .entity import heat_pump_device_info
+from .vendor.kermi_xcenter_modbus import KermiXCenter
+from .vendor.kermi_xcenter_modbus.web_client import XCenterWeb, XCenterWebClient
 from .web import KermiWebCoordinator
 
 PLATFORMS = [

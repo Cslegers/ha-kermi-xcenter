@@ -21,7 +21,13 @@ from modbus_connection import ModbusProtocolError
 from modbus_connection.mock import MockModbusConnection
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.kermi_xcenter import binary_sensor, number, sensor
+from custom_components.kermi_xcenter import (
+    binary_sensor,
+    number,
+    select,
+    sensor,
+    switch,
+)
 from custom_components.kermi_xcenter.binary_sensor import (
     HOT_WATER_CIRCUIT_FLAGS,
     _added_flags,
@@ -639,7 +645,13 @@ def _all_descriptions() -> dict[str, list]:
             *binary_sensor.HOT_WATER_CIRCUIT_FLAGS,
             *binary_sensor.WEB_EXTRA_FLAGS,
         ],
-        "number": [*number.NUMBERS, *number._circuit_descriptions("storage_heating")],  # noqa: SLF001
+        "number": [
+            *number.NUMBERS,
+            *number._circuit_descriptions("storage_heating"),  # noqa: SLF001
+            *number.WEB_NUMBERS,
+        ],
+        "select": list(select.SELECTS),
+        "switch": list(switch.SWITCHES),
     }
 
 
@@ -652,7 +664,8 @@ def test_every_entity_is_named_by_translation(language: str) -> None:
             assert description.name in (None, UNDEFINED), description.key
             entry = strings["entity"][platform][description.translation_key]
             assert entry["name"], (language, description.translation_key)
-            for option in description.__dict__.get("options") or ():
+            fields = description.__dict__
+            for option in fields.get("options") or fields.get("values") or ():
                 assert entry["state"][option], (language, option)
     for platform, key in (
         ("climate", "heating_circuit"),

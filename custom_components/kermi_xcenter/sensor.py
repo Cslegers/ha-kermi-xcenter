@@ -9,25 +9,6 @@ from dataclasses import dataclass, replace
 from enum import IntEnum
 from typing import Any
 
-from .vendor.kermi_xcenter_modbus import (
-    EnergyMode,
-    ExternalHeatGeneratorMode,
-    ExternalHeatGeneratorStatus,
-    HeatingCircuitStatus,
-    HeatPumpStatus,
-    OperatingMode,
-    OperatingType,
-    SeasonSelection,
-)
-from .vendor.kermi_xcenter_modbus.web_client import (
-    COOLING_CURVE_OUTDOOR,
-    HEATING_CURVE_OUTDOOR,
-    AlarmLevel,
-    CompressorBlockState,
-    HeatingMode,
-    WebReading,
-)
-
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -56,6 +37,24 @@ from .entity import (
     KermiWebEntity,
     async_add_web_extras,
     module_serves,
+)
+from .vendor.kermi_xcenter_modbus import (
+    EnergyMode,
+    ExternalHeatGeneratorMode,
+    ExternalHeatGeneratorStatus,
+    HeatingCircuitStatus,
+    HeatPumpStatus,
+    OperatingMode,
+    OperatingType,
+    SeasonSelection,
+)
+from .vendor.kermi_xcenter_modbus.web_client import (
+    COOLING_CURVE_OUTDOOR,
+    HEATING_CURVE_OUTDOOR,
+    AlarmLevel,
+    CompressorBlockState,
+    HeatingMode,
+    WebReading,
 )
 from .web import KermiWebCoordinator
 

@@ -33,6 +33,11 @@ minimum circulation temperature has been changed on a real x-center so far.
   for the download. Serial numbers, network settings and the like are listed
   without a value, and the update page is not read.
 
+### Changed
+
+- The integration is now developed in this repository; the separate
+  `kermi-xcenter-core` repository is no longer used.
+
 ### Fixed
 
 - The outdoor temperature for the season changeover is shown with one decimal.
