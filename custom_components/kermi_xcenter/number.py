@@ -9,6 +9,9 @@ It is a manual test tool, so it is disabled by default and nothing here writes
 to it on its own. Its scaling is not settled: one installation mirrors the
 feed-in value in whole watts, while evcc users report writing W x 10. The entity
 sends the number it is given unchanged.
+
+The settings of the web interface exist only where the options allow changing
+them and the controller offers them.
 """
 
 from dataclasses import dataclass
@@ -24,7 +27,15 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import KermiConfigEntry, KermiCoordinator
-from .entity import HEATING_CIRCUIT, KermiEntity, module_serves
+from .entity import (
+    HEATING_CIRCUIT,
+    KermiEntity,
+    KermiWebControlEntity,
+    async_add_web_extras,
+    module_serves,
+)
+from .vendor.kermi_xcenter_modbus.web_controls import WEB_CONTROLS
+from .web import KermiWebCoordinator
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -142,6 +153,79 @@ def _circuit_descriptions(module: str) -> tuple[KermiNumberDescription, ...]:
     )
 
 
+_WEB_CONTROLS = {control.key: control for control in WEB_CONTROLS}
+
+
+@dataclass(frozen=True, kw_only=True)
+class KermiWebNumberDescription(NumberEntityDescription):
+    """Describes a numeric setting of the web interface."""
+
+    module: str
+    control: str
+    """Key of the setting in the library's ``WEB_CONTROLS``."""
+
+
+def _web_number(
+    control: str,
+    unit: str = UnitOfTemperature.CELSIUS,
+    category: EntityCategory | None = EntityCategory.CONFIG,
+    *,
+    translation_key: str | None = None,
+    enabled: bool = True,
+) -> KermiWebNumberDescription:
+    """Describe a setting, within the limits the library allows."""
+    limits = _WEB_CONTROLS[control]
+    return KermiWebNumberDescription(
+        key=f"web_control_{control}",
+        translation_key=translation_key or control,
+        module=limits.module,
+        control=control,
+        # An offset is a difference, which the temperature class would convert
+        # like a temperature.
+        device_class={
+            UnitOfTemperature.CELSIUS: NumberDeviceClass.TEMPERATURE,
+            UnitOfPower.WATT: NumberDeviceClass.POWER,
+        }.get(unit),
+        native_unit_of_measurement=unit,
+        native_min_value=limits.minimum,
+        native_max_value=limits.maximum,
+        native_step=limits.step,
+        mode=NumberMode.BOX,
+        entity_category=category,
+        entity_registry_enabled_default=enabled,
+    )
+
+
+WEB_NUMBERS: tuple[KermiWebNumberDescription, ...] = (
+    _web_number("fresh_water_setpoint", category=None),
+    _web_number("circulation_minimum_temperature"),
+    _web_number("offset_eco", UnitOfTemperature.KELVIN),
+    _web_number("offset_comfort", UnitOfTemperature.KELVIN),
+    _web_number("offset_normal", UnitOfTemperature.KELVIN),
+    _web_number("offset_custom", UnitOfTemperature.KELVIN),
+    _web_number("circulation_hysteresis", UnitOfTemperature.KELVIN),
+    _web_number("pv_turn_on_power", UnitOfPower.WATT),
+    _web_number(
+        "heating_generator_pv_setpoint", translation_key="generator_pv_setpoint"
+    ),
+    _web_number(
+        "hot_water_generator_pv_setpoint", translation_key="generator_pv_setpoint"
+    ),
+    _web_number("fixed_heating_setpoint", enabled=False),
+    _web_number("fixed_cooling_setpoint", enabled=False),
+    _web_number(
+        "heating_fault_setpoint", translation_key="fault_setpoint", enabled=False
+    ),
+    _web_number(
+        "hot_water_fault_setpoint", translation_key="fault_setpoint", enabled=False
+    ),
+    *(
+        _web_number(f"cooling_offset_{mode}", UnitOfTemperature.KELVIN, enabled=False)
+        for mode in ("eco", "normal", "comfort", "custom")
+    ),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: KermiConfigEntry,
@@ -164,6 +248,14 @@ async def async_setup_entry(
             description.component != HEATING_CIRCUIT
             or module_serves(device, description.module, HEATING_CIRCUIT)
         )
+    )
+    async_add_web_extras(
+        entry,
+        async_add_entities,
+        WEB_NUMBERS,
+        lambda description: description.control,
+        KermiWebNumber,
+        controls=True,
     )
 
 
@@ -188,3 +280,26 @@ class KermiNumber(KermiEntity, NumberEntity):
     async def async_set_native_value(self, value: float) -> None:
         """Write a new setpoint to the controller."""
         await self._async_write(self.entity_description.attribute, value)
+
+
+class KermiWebNumber(KermiWebControlEntity, NumberEntity):
+    """A numeric setting of the web interface."""
+
+    entity_description: KermiWebNumberDescription
+
+    def __init__(
+        self, coordinator: KermiWebCoordinator, description: KermiWebNumberDescription
+    ) -> None:
+        """Initialize the number."""
+        super().__init__(
+            coordinator, description, description.module, description.control
+        )
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the current value."""
+        return self._current
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Change the value."""
+        await self._async_set(value)

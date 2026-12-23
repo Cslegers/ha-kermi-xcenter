@@ -41,18 +41,28 @@ DEFAULT_UNIT_IDS: Final[dict[str, int]] = {
 # with the compressor, so poll at a fixed short interval.
 SCAN_INTERVAL: Final = timedelta(seconds=30)
 
-# -- web interface (optional, read-only) -------------------------------------
+# -- web interface (optional) -------------------------------------
 #
 # Set in the options flow. With the web part off the integration behaves
 # exactly as it does without these options.
 CONF_WEB_ENABLED: Final = "web_enabled"
 CONF_WEB_PASSWORD: Final = "web_password"
 CONF_WEB_HIGH_RESOLUTION_POWER: Final = "web_high_resolution_power"
+# Off by default: without it nothing is ever written through the web interface.
+CONF_WEB_CONTROLS: Final = "web_controls"
+# Off by default: reading the fresh water station made an x-center lose its outdoor
+# sensor for moments at a time.
+CONF_WEB_STATION: Final = "web_station"
 
 # The web interface is polled on its own schedule, never faster than every
 # 10 seconds; it is a small embedded web server shared with the user's browser.
 WEB_MIN_SCAN_INTERVAL: Final = timedelta(seconds=10)
 WEB_SCAN_INTERVAL: Final = timedelta(seconds=30)
+# Reading everything that often made an x-center lose its outdoor sensor and its
+# fresh water station for moments at a time, so all but the basic values are read
+# less often, and one device at a time.
+WEB_EXTRA_INTERVAL: Final = timedelta(minutes=5)
+WEB_STATION_INTERVAL: Final = timedelta(minutes=10)
 
 # Repair issue raised when the web interface rejects the password.
 ISSUE_WEB_AUTH_FAILED: Final = "web_auth_failed"

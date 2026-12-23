@@ -21,7 +21,13 @@ from modbus_connection import ModbusProtocolError
 from modbus_connection.mock import MockModbusConnection
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.kermi_xcenter import binary_sensor, number, sensor
+from custom_components.kermi_xcenter import (
+    binary_sensor,
+    number,
+    select,
+    sensor,
+    switch,
+)
 from custom_components.kermi_xcenter.binary_sensor import (
     HOT_WATER_CIRCUIT_FLAGS,
     _added_flags,
@@ -565,7 +571,7 @@ async def test_existing_entities_turn_german_without_new_ids(
     entry = await _async_setup(hass, bus)
     registry = er.async_get(hass)
     before = {
-        item.unique_id: item.entity_id
+        (item.domain, item.unique_id): item.entity_id
         for item in er.async_entries_for_config_entry(registry, entry.entry_id)
     }
     hass.config.language = "de"
@@ -576,7 +582,7 @@ async def test_existing_entities_turn_german_without_new_ids(
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
     after = {
-        item.unique_id: item.entity_id
+        (item.domain, item.unique_id): item.entity_id
         for item in er.async_entries_for_config_entry(registry, entry.entry_id)
     }
     assert after == before
@@ -629,6 +635,7 @@ def _all_descriptions() -> dict[str, list]:
             *sensor.HOT_WATER_CIRCUIT_SETTINGS,
             *sensor.UNIVERSAL,
             *sensor.WEB_SENSORS,
+            *sensor.WEB_EXTRA_SENSORS,
         ],
         "binary_sensor": [
             *binary_sensor.BINARY_SENSORS,
@@ -636,8 +643,15 @@ def _all_descriptions() -> dict[str, list]:
             *binary_sensor._circuit_flags("storage_heating"),  # noqa: SLF001
             *(d for m in storage for d in binary_sensor._added_flags(m)),  # noqa: SLF001
             *binary_sensor.HOT_WATER_CIRCUIT_FLAGS,
+            *binary_sensor.WEB_EXTRA_FLAGS,
         ],
-        "number": [*number.NUMBERS, *number._circuit_descriptions("storage_heating")],  # noqa: SLF001
+        "number": [
+            *number.NUMBERS,
+            *number._circuit_descriptions("storage_heating"),  # noqa: SLF001
+            *number.WEB_NUMBERS,
+        ],
+        "select": list(select.SELECTS),
+        "switch": list(switch.SWITCHES),
     }
 
 
@@ -650,7 +664,8 @@ def test_every_entity_is_named_by_translation(language: str) -> None:
             assert description.name in (None, UNDEFINED), description.key
             entry = strings["entity"][platform][description.translation_key]
             assert entry["name"], (language, description.translation_key)
-            for option in description.__dict__.get("options") or ():
+            fields = description.__dict__
+            for option in fields.get("options") or fields.get("values") or ():
                 assert entry["state"][option], (language, option)
     for platform, key in (
         ("climate", "heating_circuit"),
@@ -662,5 +677,6 @@ def test_every_entity_is_named_by_translation(language: str) -> None:
         "storage_hot_water",
         "universal_module",
         "pv_feed",
+        "fresh_water",
     ):
         assert strings["device"][module]["name"]

@@ -2,7 +2,6 @@
 
 import logging
 
-from .vendor.kermi_xcenter_modbus import KermiXCenter
 from modbus_connection import ModbusError
 
 from homeassistant.config_entries import ConfigEntry
@@ -10,6 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN, SCAN_INTERVAL
+from .vendor.kermi_xcenter_modbus import KermiXCenter
 from .web import KermiWebCoordinator
 
 _LOGGER = logging.getLogger(__name__)

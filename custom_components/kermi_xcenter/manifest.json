@@ -1,6 +1,9 @@
 {
   "domain": "kermi_xcenter",
   "name": "Kermi x-center",
+  "after_dependencies": [
+    "recorder"
+  ],
   "codeowners": [
     "@Cslegers"
   ],
@@ -19,5 +22,5 @@
   ],
   "quality_scale": "bronze",
   "requirements": [],
-  "version": "0.3.0"
+  "version": "0.4.0"
 }

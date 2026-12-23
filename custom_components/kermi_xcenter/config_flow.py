@@ -2,8 +2,6 @@
 
 from typing import Any
 
-from .vendor.kermi_xcenter_modbus import async_module_present
-from .vendor.kermi_xcenter_modbus.web_client import WebAuthError, WebError, XCenterWebClient
 from modbus_connection import ModbusError, ModbusTcpParams
 import voluptuous as vol
 
@@ -30,12 +28,20 @@ from homeassistant.helpers.selector import (
 
 from .const import (
     CONF_UNIT_ID_HEAT_PUMP,
+    CONF_WEB_CONTROLS,
     CONF_WEB_ENABLED,
     CONF_WEB_HIGH_RESOLUTION_POWER,
     CONF_WEB_PASSWORD,
+    CONF_WEB_STATION,
     DEFAULT_UNIT_IDS,
     DOMAIN,
     UNIT_ID_KEYS,
+)
+from .vendor.kermi_xcenter_modbus import async_module_present
+from .vendor.kermi_xcenter_modbus.web_client import (
+    WebAuthError,
+    WebError,
+    XCenterWebClient,
 )
 
 DEFAULT_PORT = 502
@@ -63,7 +69,7 @@ STEP_USER = vol.Schema(
 
 
 class KermiOptionsFlow(OptionsFlowWithReload):
-    """Switch the read-only web interface part on or off.
+    """Switch the web interface part, and the controls in it, on or off.
 
     The password is checked by logging in and listing the devices, both read
     only, before it is stored. Leaving the password empty keeps the one already
@@ -94,6 +100,8 @@ class KermiOptionsFlow(OptionsFlowWithReload):
                         CONF_WEB_HIGH_RESOLUTION_POWER: user_input[
                             CONF_WEB_HIGH_RESOLUTION_POWER
                         ],
+                        CONF_WEB_CONTROLS: user_input[CONF_WEB_CONTROLS],
+                        CONF_WEB_STATION: user_input[CONF_WEB_STATION],
                     }
                 )
 
@@ -109,6 +117,12 @@ class KermiOptionsFlow(OptionsFlowWithReload):
                 vol.Required(
                     CONF_WEB_HIGH_RESOLUTION_POWER,
                     default=options.get(CONF_WEB_HIGH_RESOLUTION_POWER, False),
+                ): BooleanSelector(),
+                vol.Required(
+                    CONF_WEB_CONTROLS, default=options.get(CONF_WEB_CONTROLS, False)
+                ): BooleanSelector(),
+                vol.Required(
+                    CONF_WEB_STATION, default=options.get(CONF_WEB_STATION, False)
                 ): BooleanSelector(),
             }
         )
@@ -178,5 +192,5 @@ class KermiConfigFlow(ConfigFlow, domain=DOMAIN):
                 # Register 3 is the outdoor temperature sensor: present on
                 # every heat pump, and reading it is free of side effects.
                 return await async_module_present(unit, 3)
-        except (HomeAssistantError, ModbusError, OSError, ValueError):
+        except HomeAssistantError, ModbusError, OSError, ValueError:
             return False

@@ -11,8 +11,8 @@ A Home Assistant integration for Kermi x-center heat pump controllers, over
 local Modbus TCP. No cloud, no account, no polling of anything but your own
 controller.
 
-Install this to try it out and report problems. It is the community-testing
-build of an integration intended for Home Assistant core.
+Install it through HACS (the Marketplace in Home Assistant 2026.11 and newer), and
+report problems here.
 
 > **Requires Home Assistant 2026.9.0 or newer.** It is built on the shared
 > Modbus connections the `modbus` integration began handing out in 2026.9.0.
@@ -158,7 +158,7 @@ Only the heat pump has to answer. Anything else that does not respond is
 treated as not fitted and skipped, so leaving the defaults alone is normally
 right — change one only if your installer did.
 
-### Web interface (optional, read-only)
+### Web interface (optional)
 
 A few values are not on Modbus at all: the heating mode, the fixed setpoint, the
 points of the heating curve, the mixer position, the compressor block reason,
@@ -169,12 +169,31 @@ web page (the one you log in with in a browser).
 
 - The password is checked before it is stored and stays in the config entry;
   it is never logged. Switching the web part off forgets it.
-- The web page is read every 30 seconds, never faster than every 10. Nothing is
-  written, and the firmware update page is never touched.
+- The web page is read every 30 seconds for its basic values. The further values
+  and the settings are read every 5 minutes, those of the fresh water station
+  every 10, to spare the controller; values whose entity is disabled are not read.
+  A change made from Home Assistant shows at once. Nothing is written unless you
+  [allow it](#changing-settings-optional), and the firmware update page is never
+  touched.
 - **Electrical power (high resolution)**, **thermal power (high resolution)**
   and **COP (high resolution)** are their own sensors on the heat pump, in kW
   with two decimals; the COP is unavailable below 0.2 kW electrical. The
   Modbus power and COP sensors stay as they are.
+- Further values are looked up in the list of datapoints your controller
+  offers, and appear only if it has them: defrosting, compressor starts,
+  requested power, heating element power, Smart Grid state, the refrigerant
+  circuit (disabled by default).
+- **Read the fresh water station** (off by default) adds a fresh water station as its
+  own device. On the one x-center tried, reading it was followed by short alarms saying
+  that the outdoor temperature sensor is offline. If you switch it on, check the alarm
+  history on the x-center's web page after a day.
+  How many there are can depend on the access level of the password.
+- **Energy history**: the x-center stores electricity and heat per hour since it
+  was commissioned. All of it is copied into Home Assistant's long-term statistics
+  at the first start, which can take a few minutes, and kept up to date from then
+  on. These are statistics, not entities: find "Heat pump electricity" and the
+  like under Settings → Dashboards → Energy, as individual devices, or in a
+  statistics graph card. They cover the heat pump only, not the heating element.
 - The **high-resolution power** option (off by default) additionally makes the
   existing Modbus power sensors show the web values, falling back to Modbus
   whenever the web page cannot be read. Their entity IDs and history stay.
@@ -185,20 +204,84 @@ web page (the one you log in with in a browser).
 - A wrong password raises a repair issue; an unreachable web page is logged.
   Either way the Modbus entities keep working.
 
+### Changing settings (optional)
+
+**Allow changing settings** in the same dialog is off by default. Switched on, it
+adds these, where your controller offers them and your password may change them:
+
+| Entity | Range or options |
+| --- | --- |
+| At home (switch) | on, off |
+| Whisper mode (switch) | on, off |
+| Tap water temperature ¹ | 30–60 °C; the controller would take 90 °C |
+| Circulation mode ¹ | on demand, by temperature, continuous, off |
+| Minimum circulation temperature ¹ | 15–60 °C |
+| Eco offset, Comfort offset | −10 to +10 K |
+| Normal offset, Custom offset | −10 to +10 K |
+| Circulation switch-off hysteresis ¹ | 1–15 K |
+| Tapping support (switch) ¹ | on, off |
+| Photovoltaic modulation allowed (switch) | on, off |
+| Photovoltaic switch-on power | 500–20,000 W of surplus |
+| External heat generator photovoltaic operation (switch) | on, off; for heating and for hot water |
+| External heat generator photovoltaic setpoint | 20–60 °C for heating, 30–60 °C for hot water |
+
+These are disabled by default, because they can stop the heating or are usually
+the installer's choice. Enable the ones you need on the device page:
+
+| Entity | Range or options |
+| --- | --- |
+| Heating mode selection | curve, fixed, off |
+| Fixed heating setpoint selection, fixed cooling setpoint selection | 15–55 °C, 15–30 °C |
+| Heating allowed, cooling allowed, hot water allowed (switches) | on, off |
+| Setpoint during a fault | 10–55 °C for heating, 10–60 °C for hot water |
+| External heat generator comfort mode, during a fault (switches) | on, off; for heating and for hot water |
+| Cooling offsets: Eco, Normal, Comfort, Custom | −10 to +10 K |
+| Storage layering (switch) ¹ | on, off |
+| Reset alarm, reset warning (buttons) | |
+
+¹ Only with **Read the fresh water station** switched on.
+
+- Nothing else can be written through the web interface. Each change is read back,
+  and fails with an error if the controller did not take it.
+- **The x-center's own scenes set some of the same values**, typically the tap water
+  temperature and the circulation mode at certain times of day. Expect a scene to
+  replace your value. Do not let an automation fight it: change the scene instead.
+- *At home* off makes the scene "in absence" apply, if yours has one.
+- *Heating mode selection* can stop the heating, so enable it only if you need it.
+  *Fixed* is refused while no fixed setpoint is set.
+- The ranges are narrower than what the controller takes. A value set outside them
+  on the controller is still shown.
+- *Reset alarm* does not repair anything. Look up the cause first.
+
+### Settings over Modbus
+
+These need no web interface and no option:
+
+- **External heat generator heating mode selection** and **hot water mode
+  selection**: auto, heat pump only, both, secondary generator only. The last two
+  can use far more electricity if yours is a heating element.
+- **Heating circuit operating type selection** (disabled by default): auto or off.
+  Kermi's guide calls the second value "Heizen" for this module, the x-center's own
+  web interface calls it "off". It has not been tried, so watch the heating circuit
+  if you use it.
+
 ## How this repository is built
 
-There is no hand-written integration code here. Everything under
-`custom_components/kermi_xcenter` is generated by `scripts/vendor_sync` from
-two upstream repositories:
+The integration lives here, in `custom_components/kermi_xcenter`. Talking to the
+controller is left to a library of its own,
+[`kermi-xcenter-modbus`](https://github.com/Cslegers/kermi-xcenter-modbus), which
+is bundled in `vendor/` so this installs through HACS without waiting on a PyPI
+release. Change the library there, then re-run `scripts/vendor_sync` here; CI
+fails if the bundled copy differs.
 
-- [`kermi-xcenter-modbus`](https://github.com/Cslegers/kermi-xcenter-modbus)
-  — the standalone device library, vendored into `vendor/` so this installs
-  through HACS without waiting on a PyPI release.
-- [`kermi-xcenter-core`](https://github.com/Cslegers/kermi-xcenter-core)
-  — the integration as it is staged for Home Assistant core.
-
-Change those, then re-run `scripts/vendor_sync`. CI re-runs it and fails if the
-committed result differs.
+- **It does not own its Modbus connection.** It asks Home Assistant's `modbus`
+  integration for one unit per module address; those share a single connection,
+  which is closed when the last one goes.
+- **Modules are discovered, not assumed.** Each is probed at setup, and an absent
+  one gets no device. Only the heat pump is required; the others are linked to it.
+- **Texts** are in `translations/en.json` and `translations/de.json`. Both need the
+  same keys; a test checks it.
+- **The version** is in `manifest.json`.
 
 ## Development
 
@@ -206,6 +289,7 @@ committed result differs.
 scripts/setup     # install Home Assistant and the dev dependencies
 scripts/develop   # run Home Assistant with this integration loaded
 scripts/lint      # ruff
+pytest            # the tests, against a simulated controller
 ```
 
 ## Icon
