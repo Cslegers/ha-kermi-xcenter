@@ -50,6 +50,9 @@ CONF_WEB_PASSWORD: Final = "web_password"
 CONF_WEB_HIGH_RESOLUTION_POWER: Final = "web_high_resolution_power"
 # Off by default: without it nothing is ever written through the web interface.
 CONF_WEB_CONTROLS: Final = "web_controls"
+# Off by default: reading the fresh water station made an x-center lose its outdoor
+# sensor for moments at a time.
+CONF_WEB_STATION: Final = "web_station"
 
 # The web interface is polled on its own schedule, never faster than every
 # 10 seconds; it is a small embedded web server shared with the user's browser.

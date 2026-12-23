@@ -37,6 +37,7 @@ from custom_components.kermi_xcenter.const import (
     CONF_WEB_ENABLED,
     CONF_WEB_HIGH_RESOLUTION_POWER,
     CONF_WEB_PASSWORD,
+    CONF_WEB_STATION,
     DEFAULT_UNIT_IDS,
     DOMAIN,
     ISSUE_WEB_AUTH_FAILED,
@@ -565,7 +566,11 @@ async def test_options_store_a_checked_password(
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {**WEB_POWER_ON, CONF_WEB_CONTROLS: False}
+    assert entry.options == {
+        **WEB_POWER_ON,
+        CONF_WEB_CONTROLS: False,
+        CONF_WEB_STATION: False,
+    }
 
 
 @pytest.mark.parametrize(
@@ -612,7 +617,11 @@ async def test_options_empty_password_keeps_stored_one(
         {CONF_WEB_ENABLED: True, CONF_WEB_HIGH_RESOLUTION_POWER: True},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {**WEB_POWER_ON, CONF_WEB_CONTROLS: False}
+    assert entry.options == {
+        **WEB_POWER_ON,
+        CONF_WEB_CONTROLS: False,
+        CONF_WEB_STATION: False,
+    }
 
 
 async def test_options_switching_off_forgets_password(
@@ -849,7 +858,7 @@ async def test_extra_entities_appear_after_the_first_read(
     hass: HomeAssistant, bus: MockModbusConnection
 ) -> None:
     """Listed values become entities, on the device they belong to."""
-    entry = await _async_setup(hass, bus, WEB_ON)
+    entry = await _async_setup(hass, bus, {**WEB_ON, CONF_WEB_STATION: True})
     assert _state(hass, entry, "web_requested_power_heating") == "2.9"
     assert _state(hass, entry, "web_compressor_starts") == "2689.0"
     assert _state(hass, entry, "web_smart_grid_state") == "normal"
@@ -932,3 +941,37 @@ async def test_extra_values_are_not_read_on_every_poll(
     await entry.runtime_data.web.async_refresh()
     assert client.calls == ["ReadValues"] * 3
     assert _state(hass, entry, "web_compressor_starts") == "2689.0"
+
+
+@pytest.mark.usefixtures("rubin")
+async def test_the_fresh_water_station_is_left_alone_by_default(
+    hass: HomeAssistant, bus: MockModbusConnection
+) -> None:
+    """Switched off again, its entities go; switched on, they come back as they were."""
+    station_on = {**WEB_ON, CONF_WEB_STATION: True}
+    entry = await _async_setup(hass, bus, station_on)
+    registry = er.async_get(hass)
+
+    def heat() -> str | None:
+        return registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{entry.entry_id}_web_fresh_water_heat"
+        )
+
+    registry.async_update_entity(heat(), new_entity_id="sensor.mein_warmwasser")
+    with patch(
+        "custom_components.kermi_xcenter.async_get_unit",
+        side_effect=lambda _hass, _entry, _params, unit_id: bus.for_unit(unit_id),
+    ):
+        hass.config_entries.async_update_entry(entry, options=WEB_ON)
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        assert heat() is None
+        assert not any(
+            "fresh_water" in key for key in entry.runtime_data.web.data.extra
+        )
+        assert _state(hass, entry, "web_compressor_starts") == "2689.0"
+
+        hass.config_entries.async_update_entry(entry, options=station_on)
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    assert heat() == "sensor.mein_warmwasser"

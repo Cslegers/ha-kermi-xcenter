@@ -27,6 +27,7 @@ from test_web import (
 
 from custom_components.kermi_xcenter.const import (
     CONF_WEB_CONTROLS,
+    CONF_WEB_STATION,
     DOMAIN,
     WEB_STATION_INTERVAL,
 )
@@ -45,7 +46,7 @@ if TYPE_CHECKING:
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 
-WEB_CONTROLS_ON = {**WEB_ON, CONF_WEB_CONTROLS: True}
+WEB_CONTROLS_ON = {**WEB_ON, CONF_WEB_CONTROLS: True, CONF_WEB_STATION: True}
 VALUES = {
     "present": True,
     "whisper_mode": False,

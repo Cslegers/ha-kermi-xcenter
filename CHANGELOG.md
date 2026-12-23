@@ -31,8 +31,11 @@ been changed on a real x-center so far.
   lists it: defrosting, warning, requested power, electrical power from
   photovoltaics, compressor starts (total and last 24 hours), heating element
   power, Smart Grid state and the SG Ready inputs.
-- A **fresh water station** device, where one is fitted: heat delivered in kWh,
-  tapping power, flow, hot water and circulation temperatures, pumps.
+- A **fresh water station** device, where one is fitted, behind an option of its own:
+  heat delivered in kWh, tapping power, flow, hot water and circulation temperatures,
+  pumps, and its settings (tap water, circulation, tapping support, storage layering).
+  Off by default: on the one x-center tried, reading it was followed by short alarms
+  about the outdoor sensor.
 - Disabled by default: the refrigerant circuit (suction and hot gas, oil,
   evaporation, condensation and further temperatures, low and high pressure),
   required fan speed, charging pump output, pump run times, S0 meter power.

@@ -728,12 +728,14 @@
           "web_enabled": "Webinterface lesen",
           "web_password": "Passwort des Webinterface",
           "web_high_resolution_power": "Hochauflösende Leistungswerte",
-          "web_controls": "Ändern von Einstellungen erlauben"
+          "web_controls": "Ändern von Einstellungen erlauben",
+          "web_station": "Frischwasserstation lesen"
         },
         "data_description": {
           "web_password": "Das Passwort, mit dem du dich am Webinterface des x-center anmeldest. Leer lassen, um das gespeicherte beizubehalten.",
           "web_high_resolution_power": "Zusätzlich die vorhandenen Leistungssensoren mit 0,01 kW aus dem Webinterface statt der auf 0,1 kW abgeschnittenen Modbus-Werte melden. Fällt auf Modbus zurück, wenn das Webinterface keinen Wert liefert. Entitäts-IDs und Statistiken bleiben erhalten. Die hochaufgelösten Leistungs- und COP-Sensoren gibt es in jedem Fall.",
-          "web_controls": "Fügt Bedienelemente für Anwesenheit, Flüstermodus, Zapfen und Zirkulation, Heizmodus und Verschiebungen, PV-Betrieb, den externen Wärmeerzeuger und mehr hinzu, soweit die Steuerung sie anbietet; siehe Dokumentation. Aus: Über das Webinterface wird nie etwas geschrieben. Die Szenen der Steuerung können dieselben Werte wieder ändern."
+          "web_controls": "Fügt Bedienelemente für Anwesenheit, Flüstermodus, Zapfen und Zirkulation, Heizmodus und Verschiebungen, PV-Betrieb, den externen Wärmeerzeuger und mehr hinzu, soweit die Steuerung sie anbietet; siehe Dokumentation. Aus: Über das Webinterface wird nie etwas geschrieben. Die Szenen der Steuerung können dieselben Werte wieder ändern.",
+          "web_station": "Fügt Werte und Einstellungen einer Frischwasserstation hinzu. Standardmäßig aus, weil auf mindestens einem x-center nach dem Lesen kurze Alarme zum Außentemperatursensor auftraten. Wenn du es einschaltest, behalte die Alarmhistorie des x-center im Blick."
         }
       }
     },

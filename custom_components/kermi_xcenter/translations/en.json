@@ -728,12 +728,14 @@
           "web_enabled": "Read the web interface",
           "web_password": "Web interface password",
           "web_high_resolution_power": "High-resolution power",
-          "web_controls": "Allow changing settings"
+          "web_controls": "Allow changing settings",
+          "web_station": "Read the fresh water station"
         },
         "data_description": {
           "web_password": "The password you log in to the x-center's web interface with. Leave empty to keep the one already stored.",
           "web_high_resolution_power": "Also make the existing power sensors report the web interface's 0.01 kW values instead of the Modbus values truncated to 0.1 kW, falling back to Modbus when the web interface has no value. Entity IDs and statistics stay. The high-resolution power and COP sensors exist either way.",
-          "web_controls": "Adds controls for home/away, whisper mode, tap water and circulation, heating mode and offsets, photovoltaic operation, the external heat generator and more, where your controller offers them; see the documentation. Off: nothing is ever written through the web interface. The controller's own scenes may set the same values again."
+          "web_controls": "Adds controls for home/away, whisper mode, tap water and circulation, heating mode and offsets, photovoltaic operation, the external heat generator and more, where your controller offers them; see the documentation. Off: nothing is ever written through the web interface. The controller's own scenes may set the same values again.",
+          "web_station": "Adds the values and settings of a fresh water station. Off by default, because on at least one x-center reading it was followed by short alarms about the outdoor temperature sensor. If you switch it on, keep an eye on the alarm history of the x-center."
         }
       }
     },

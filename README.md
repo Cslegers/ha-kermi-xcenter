@@ -172,8 +172,9 @@ web page (the one you log in with in a browser).
 - The web page is read every 30 seconds for its basic values. The further values
   and the settings are read every 5 minutes, those of the fresh water station
   every 10, to spare the controller; values whose entity is disabled are not read.
-  A change made from Home Assistant shows at once. Nothing is written unless you [allow it](#changing-settings-optional), and the firmware
-  update page is never touched.
+  A change made from Home Assistant shows at once. Nothing is written unless you
+  [allow it](#changing-settings-optional), and the firmware update page is never
+  touched.
 - **Electrical power (high resolution)**, **thermal power (high resolution)**
   and **COP (high resolution)** are their own sensors on the heat pump, in kW
   with two decimals; the COP is unavailable below 0.2 kW electrical. The
@@ -181,7 +182,11 @@ web page (the one you log in with in a browser).
 - Further values are looked up in the list of datapoints your controller
   offers, and appear only if it has them: defrosting, compressor starts,
   requested power, heating element power, Smart Grid state, the refrigerant
-  circuit (disabled by default) and, as its own device, a fresh water station.
+  circuit (disabled by default).
+- **Read the fresh water station** (off by default) adds a fresh water station as its
+  own device. On the one x-center tried, reading it was followed by short alarms saying
+  that the outdoor temperature sensor is offline. If you switch it on, check the alarm
+  history on the x-center's web page after a day.
   How many there are can depend on the access level of the password.
 - **Energy history**: the x-center stores electricity and heat per hour since it
   was commissioned. All of it is copied into Home Assistant's long-term statistics
@@ -208,13 +213,13 @@ adds these, where your controller offers them and your password may change them:
 | --- | --- |
 | At home (switch) | on, off |
 | Whisper mode (switch) | on, off |
-| Tap water temperature | 30–60 °C; the controller would take 90 °C |
-| Circulation mode | on demand, by temperature, continuous, off |
-| Minimum circulation temperature | 15–60 °C |
+| Tap water temperature ¹ | 30–60 °C; the controller would take 90 °C |
+| Circulation mode ¹ | on demand, by temperature, continuous, off |
+| Minimum circulation temperature ¹ | 15–60 °C |
 | Eco offset, Comfort offset | −10 to +10 K |
 | Normal offset, Custom offset | −10 to +10 K |
-| Circulation switch-off hysteresis | 1–15 K |
-| Tapping support (switch) | on, off |
+| Circulation switch-off hysteresis ¹ | 1–15 K |
+| Tapping support (switch) ¹ | on, off |
 | Photovoltaic modulation allowed (switch) | on, off |
 | Photovoltaic switch-on power | 500–20,000 W of surplus |
 | External heat generator photovoltaic operation (switch) | on, off; for heating and for hot water |
@@ -231,8 +236,10 @@ the installer's choice. Enable the ones you need on the device page:
 | Setpoint during a fault | 10–55 °C for heating, 10–60 °C for hot water |
 | External heat generator comfort mode, during a fault (switches) | on, off; for heating and for hot water |
 | Cooling offsets: Eco, Normal, Comfort, Custom | −10 to +10 K |
-| Storage layering (switch) | on, off |
+| Storage layering (switch) ¹ | on, off |
 | Reset alarm, reset warning (buttons) | |
+
+¹ Only with **Read the fresh water station** switched on.
 
 - Nothing else can be written through the web interface. Each change is read back,
   and fails with an error if the controller did not take it.

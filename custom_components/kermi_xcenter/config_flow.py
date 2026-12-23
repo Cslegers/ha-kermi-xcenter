@@ -32,6 +32,7 @@ from .const import (
     CONF_WEB_ENABLED,
     CONF_WEB_HIGH_RESOLUTION_POWER,
     CONF_WEB_PASSWORD,
+    CONF_WEB_STATION,
     DEFAULT_UNIT_IDS,
     DOMAIN,
     UNIT_ID_KEYS,
@@ -100,6 +101,7 @@ class KermiOptionsFlow(OptionsFlowWithReload):
                             CONF_WEB_HIGH_RESOLUTION_POWER
                         ],
                         CONF_WEB_CONTROLS: user_input[CONF_WEB_CONTROLS],
+                        CONF_WEB_STATION: user_input[CONF_WEB_STATION],
                     }
                 )
 
@@ -118,6 +120,9 @@ class KermiOptionsFlow(OptionsFlowWithReload):
                 ): BooleanSelector(),
                 vol.Required(
                     CONF_WEB_CONTROLS, default=options.get(CONF_WEB_CONTROLS, False)
+                ): BooleanSelector(),
+                vol.Required(
+                    CONF_WEB_STATION, default=options.get(CONF_WEB_STATION, False)
                 ): BooleanSelector(),
             }
         )

@@ -23,6 +23,7 @@ from .const import (
     CONF_WEB_ENABLED,
     CONF_WEB_HIGH_RESOLUTION_POWER,
     CONF_WEB_PASSWORD,
+    CONF_WEB_STATION,
     DEFAULT_UNIT_ID_HEAT_PUMP,
     DEFAULT_UNIT_ID_STORAGE_HEATING,
     DEFAULT_UNIT_ID_STORAGE_HOT_WATER,
@@ -118,6 +119,10 @@ def _async_setup_web(
         ir.async_delete_issue(hass, DOMAIN, ISSUE_WEB_AUTH_FAILED)
         return
 
+    read_station = bool(options.get(CONF_WEB_STATION))
+    if not read_station:
+        _async_remove_station(hass, entry)
+
     client = XCenterWebClient(
         async_get_clientsession(hass),
         entry.data[CONF_HOST],
@@ -137,6 +142,7 @@ def _async_setup_web(
         ),
         extra_interval=WEB_EXTRA_INTERVAL.total_seconds(),
         station_interval=WEB_STATION_INTERVAL.total_seconds(),
+        read_station=read_station,
     )
     coordinator.web = KermiWebCoordinator(hass, entry, web)
     coordinator.high_resolution_power = bool(
@@ -147,6 +153,20 @@ def _async_setup_web(
     entry.async_create_background_task(
         hass, coordinator.web.async_refresh(), "kermi_xcenter web first read"
     )
+
+
+def _async_remove_station(hass: HomeAssistant, entry: KermiConfigEntry) -> None:
+    """Remove the fresh water station's device, and with it its entities.
+
+    Nothing would feed them any more. Home Assistant remembers their IDs and
+    names, and gives them back should the station be read again.
+    """
+    registry = dr.async_get(hass)
+    station = registry.async_get_device(
+        identifiers={(DOMAIN, f"{entry.entry_id}_fresh_water")}
+    )
+    if station is not None:
+        registry.async_remove_device(station.id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: KermiConfigEntry) -> bool:
