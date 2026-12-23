@@ -4,7 +4,8 @@
 
 Only for installations with the web interface switched on. Nothing is written
 through the web interface unless you allow it. Of the new settings, only the
-minimum circulation temperature has been changed on a real x-center so far.
+minimum circulation temperature, photovoltaic modulation and its switch-on power have
+been changed on a real x-center so far.
 
 ### Added
 
@@ -18,7 +19,7 @@ minimum circulation temperature has been changed on a real x-center so far.
   Normal and Custom offsets, circulation hysteresis and tapping support. Disabled by
   default: heating, cooling and hot water on or off, fixed setpoints, setpoints during
   a fault, cooling offsets, further external heat generator settings, storage layering
-  and buttons to reset alarms and warnings. None has been changed on a real x-center.
+  and buttons to reset alarms and warnings.
 - **Settings over Modbus**: how the external heat generator may be used for heating
   and for hot water, and (disabled by default) the heating circuit's operating type.
   Not tried on a real x-center either.
@@ -46,6 +47,11 @@ minimum circulation temperature has been changed on a real x-center so far.
 
 - The integration is now developed in this repository; the separate
   `kermi-xcenter-core` repository is no longer used.
+- **The new values and settings are read every 5 minutes, those of the fresh water
+  station every 10**, one device at a time, and not at all while their entity is
+  disabled. Read every 30 seconds, they appeared to make an x-center report its outdoor
+  sensor as offline for moments at a time. A value that fails to come is kept for up to
+  three readings. A change made from Home Assistant shows at once.
 
 ### Fixed
 

@@ -901,3 +901,34 @@ async def test_extra_entities_wait_for_an_unreachable_web_interface(
     await entry.runtime_data.web.async_refresh()
     await hass.async_block_till_done()
     assert _state(hass, entry, "web_compressor_starts") == "2689.0"
+
+
+@pytest.mark.usefixtures("rubin")
+async def test_disabled_entities_are_not_read(
+    hass: HomeAssistant, bus: MockModbusConnection
+) -> None:
+    """What nobody uses costs the controller nothing, and is not offered less."""
+    entry = await _async_setup(hass, bus, WEB_ON)
+    web = entry.runtime_data.web
+    await web.async_refresh()
+    reads = web._web._resolved.reads(  # noqa: SLF001
+        web._web.skip_extras,  # noqa: SLF001
+        web._web.skip_controls,  # noqa: SLF001
+    )
+    read = {config_id for ids in reads.values() for config_id in ids}
+    assert "B12 - Heißgastemperatur" not in read
+    assert "Anzahl der Verdichterstarts" in read
+    assert "hot_gas_temperature" in web.data.extra
+
+
+@pytest.mark.usefixtures("rubin")
+async def test_extra_values_are_not_read_on_every_poll(
+    hass: HomeAssistant, bus: MockModbusConnection
+) -> None:
+    """Between two readings of the extra values only the basic ones are read."""
+    entry = await _async_setup(hass, bus, WEB_ON)
+    (client,) = FakeWebClient.instances
+    client.calls.clear()
+    await entry.runtime_data.web.async_refresh()
+    assert client.calls == ["ReadValues"] * 3
+    assert _state(hass, entry, "web_compressor_starts") == "2689.0"

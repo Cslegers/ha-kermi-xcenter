@@ -13,7 +13,7 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN, ISSUE_WEB_AUTH_FAILED, WEB_SCAN_INTERVAL
@@ -87,6 +87,23 @@ class KermiWebCoordinator(DataUpdateCoordinator[WebReading]):
         finally:
             await self.async_request_refresh()
 
+    def _skip_disabled(self) -> None:
+        """Leave out the values whose entity is disabled.
+
+        Enabling an entity reloads the config entry, and that reads it at once.
+        """
+        prefix = f"{self.config_entry.entry_id}_web_"
+        disabled = {
+            entity.unique_id.removeprefix(prefix)
+            for entity in er.async_entries_for_config_entry(
+                er.async_get(self.hass), self.config_entry.entry_id
+            )
+            if entity.disabled_by is not None and entity.unique_id.startswith(prefix)
+        }
+        controls = {key for key in disabled if key.startswith("control_")}
+        self._web.skip_extras = disabled - controls
+        self._web.skip_controls = {key.removeprefix("control_") for key in controls}
+
     async def _async_update_data(self) -> WebReading:
         """Read the web interface once."""
         if self.auth_failed:
@@ -94,6 +111,7 @@ class KermiWebCoordinator(DataUpdateCoordinator[WebReading]):
                 "The x-center web interface rejected the password; "
                 "enter it again in the integration's options"
             )
+        self._skip_disabled()
         try:
             reading = await self._web.async_update()
         except WebAuthError as err:

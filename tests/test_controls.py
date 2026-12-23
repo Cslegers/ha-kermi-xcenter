@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import time
 from dataclasses import replace
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 from unittest.mock import PropertyMock, patch
 
@@ -23,7 +25,11 @@ from test_web import (
     rubin,  # noqa: F401
 )
 
-from custom_components.kermi_xcenter.const import CONF_WEB_CONTROLS, DOMAIN
+from custom_components.kermi_xcenter.const import (
+    CONF_WEB_CONTROLS,
+    DOMAIN,
+    WEB_STATION_INTERVAL,
+)
 from custom_components.kermi_xcenter.vendor.kermi_xcenter_modbus import web_client
 from custom_components.kermi_xcenter.vendor.kermi_xcenter_modbus.web_client import (
     NULL_DEVICE_ID,
@@ -313,7 +319,10 @@ async def test_a_change_made_elsewhere_shows_up(
     entry = await _async_setup(hass, bus, WEB_CONTROLS_ON)
     control = CONTROLS["fresh_water_setpoint"]
     controllable.values[("id-1", control.config_id)] = 48
-    await entry.runtime_data.web.async_refresh()
+    later = time.monotonic() + WEB_STATION_INTERVAL.total_seconds() + 1
+    with patch.object(web_client, "time", SimpleNamespace(monotonic=lambda: later)):
+        for _ in range(len(MODULES)):  # one device per refresh
+            await entry.runtime_data.web.async_refresh()
     await hass.async_block_till_done()
     entity = _entity(hass, entry, "number", "fresh_water_setpoint")
     assert hass.states.get(entity.entity_id).state == "48.0"
@@ -438,3 +447,12 @@ async def test_modbus_selects_only_where_served(
         # May stop the heating.
         "storage_heating_heating_circuit_operating_type": False,
     }
+
+
+async def test_disabled_settings_are_not_read(
+    hass: HomeAssistant, bus: MockModbusConnection
+) -> None:
+    """Exactly the settings disabled by default are left out."""
+    entry = await _async_setup(hass, bus, WEB_CONTROLS_ON)
+    await entry.runtime_data.web.async_refresh()
+    assert entry.runtime_data.web._web.skip_controls == DISABLED  # noqa: SLF001

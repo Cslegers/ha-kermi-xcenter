@@ -29,6 +29,8 @@ from .const import (
     DOMAIN,
     ISSUE_WEB_AUTH_FAILED,
     UNIT_ID_KEYS,
+    WEB_EXTRA_INTERVAL,
+    WEB_STATION_INTERVAL,
 )
 from .coordinator import KermiConfigEntry, KermiCoordinator
 from .energy import KermiEnergyImport
@@ -133,6 +135,8 @@ def _async_setup_web(
         hot_water_address=entry.data.get(
             CONF_UNIT_ID_STORAGE_HOT_WATER, DEFAULT_UNIT_ID_STORAGE_HOT_WATER
         ),
+        extra_interval=WEB_EXTRA_INTERVAL.total_seconds(),
+        station_interval=WEB_STATION_INTERVAL.total_seconds(),
     )
     coordinator.web = KermiWebCoordinator(hass, entry, web)
     coordinator.high_resolution_power = bool(

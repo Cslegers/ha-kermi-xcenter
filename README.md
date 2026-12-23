@@ -169,8 +169,10 @@ web page (the one you log in with in a browser).
 
 - The password is checked before it is stored and stays in the config entry;
   it is never logged. Switching the web part off forgets it.
-- The web page is read every 30 seconds, never faster than every 10. Nothing is
-  written unless you [allow it](#changing-settings-optional), and the firmware
+- The web page is read every 30 seconds for its basic values. The further values
+  and the settings are read every 5 minutes, those of the fresh water station
+  every 10, to spare the controller; values whose entity is disabled are not read.
+  A change made from Home Assistant shows at once. Nothing is written unless you [allow it](#changing-settings-optional), and the firmware
   update page is never touched.
 - **Electrical power (high resolution)**, **thermal power (high resolution)**
   and **COP (high resolution)** are their own sensors on the heat pump, in kW

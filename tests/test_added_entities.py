@@ -571,7 +571,7 @@ async def test_existing_entities_turn_german_without_new_ids(
     entry = await _async_setup(hass, bus)
     registry = er.async_get(hass)
     before = {
-        item.unique_id: item.entity_id
+        (item.domain, item.unique_id): item.entity_id
         for item in er.async_entries_for_config_entry(registry, entry.entry_id)
     }
     hass.config.language = "de"
@@ -582,7 +582,7 @@ async def test_existing_entities_turn_german_without_new_ids(
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
     after = {
-        item.unique_id: item.entity_id
+        (item.domain, item.unique_id): item.entity_id
         for item in er.async_entries_for_config_entry(registry, entry.entry_id)
     }
     assert after == before
