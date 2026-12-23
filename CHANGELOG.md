@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — 22 Dec 2026
+## 0.4.0 — 23 Dec 2026
 
 Only for installations with the web interface switched on. Nothing is written
 through the web interface unless you allow it. Of the new settings, only the
@@ -22,7 +22,7 @@ been changed on a real x-center so far.
   and buttons to reset alarms and warnings.
 - **Settings over Modbus**: how the external heat generator may be used for heating
   and for hot water, and (disabled by default) the heating circuit's operating type.
-  Not tried on a real x-center either.
+  Not tried on a real x-center yet.
 - **Stored energy as long-term statistics**: electricity and heat per hour, in
   total and for heating, hot water, cooling and photovoltaics, back to when the
   x-center was commissioned. Pick them in the energy dashboard. New hours follow
